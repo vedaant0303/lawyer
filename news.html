@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Legal News and Updates - Sambidhan AI">
+    <title>Legal News | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+    <style>
+        .news-page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .news-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .news-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            color: white;
+        }
+
+        .news-filters {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .filter-btn {
+            padding: var(--space-sm) var(--space-lg);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-full);
+            color: var(--gray-400);
+            font-weight: 500;
+            transition: all var(--transition-base);
+        }
+
+        .filter-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: white;
+        }
+
+        .filter-btn.active {
+            background: var(--gradient-primary);
+            border-color: transparent;
+            color: white;
+        }
+
+        .news-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-xl);
+        }
+
+        .news-feed {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .news-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .news-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .news-card.featured {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .news-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-md);
+        }
+
+        .news-category {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .news-category.judgment {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-400);
+        }
+
+        .news-category.amendment {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .news-category.notification {
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--warning);
+        }
+
+        .news-category.circular {
+            background: rgba(139, 92, 246, 0.15);
+            color: #a855f7;
+        }
+
+        .news-card-time {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+        }
+
+        .news-card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-sm);
+            line-height: 1.4;
+        }
+
+        .news-card-excerpt {
+            color: var(--gray-400);
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            margin-bottom: var(--space-md);
+        }
+
+        .news-card-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+
+        .news-meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+        }
+
+        .news-meta-item svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .news-card-actions {
+            display: flex;
+            gap: var(--space-sm);
+            margin-left: auto;
+        }
+
+        .news-action-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            transition: all var(--transition-fast);
+        }
+
+        .news-action-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-400);
+        }
+
+        .news-action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Sidebar */
+        .news-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .sidebar-widget {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+        }
+
+        .widget-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .widget-title svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary-400);
+        }
+
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-sm);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .alert-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .alert-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .alert-icon svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary-400);
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-name {
+            font-size: 0.875rem;
+            color: white;
+        }
+
+        .alert-count {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .toggle-switch-small {
+            position: relative;
+            width: 40px;
+            height: 22px;
+        }
+
+        .toggle-switch-small input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider-small {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+            border-radius: 22px;
+        }
+
+        .toggle-slider-small:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked+.toggle-slider-small {
+            background: var(--gradient-primary);
+        }
+
+        input:checked+.toggle-slider-small:before {
+            transform: translateX(18px);
+        }
+
+        .trending-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .trending-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+        }
+
+        .trending-rank {
+            width: 24px;
+            height: 24px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--primary-400);
+            flex-shrink: 0;
+        }
+
+        .trending-content {
+            flex: 1;
+        }
+
+        .trending-title {
+            font-size: 0.875rem;
+            color: white;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+
+        .trending-title:hover {
+            color: var(--primary-400);
+        }
+
+        .trending-meta {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        @media (max-width: 1024px) {
+            .news-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .news-main {
+                margin-left: 0;
+            }
+
+            .news-filters {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body class="news-page">
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <div class="logo-icon-box">
+                <img src="assets/scales-icon.png" alt="Sambidhan">
+            </div>
+            <div class="logo-text-group">
+                <span class="logo-title">SAMBIDHAN</span>
+                <span class="logo-tagline">Indian Legal Research<br>Platform</span>
+            </div>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">
+                <a href="dashboard.html" class="sidebar-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="sidebar-link">
+                    <i data-lucide="search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="news.html" class="sidebar-link active">
+                    <i data-lucide="newspaper"></i>
+                    <span>Legal News</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Library</div>
+                <a href="bare-acts.html" class="sidebar-link">
+                    <i data-lucide="book-open"></i>
+                    <span>Bare Acts</span>
+                </a>
+                <a href="ai-assistant.html" class="sidebar-link">
+                    <i data-lucide="bot"></i>
+                    <span>AI Assistant</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">RS</div>
+                <div class="user-info">
+                    <div class="user-name">Rajesh Sharma</div>
+                    <div class="user-plan">Professional Plan</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="news-main">
+        <div class="news-header">
+            <h1>📰 Legal News & Updates</h1>
+            <div class="news-filters">
+                <button class="filter-btn active">All</button>
+                <button class="filter-btn">Judgments</button>
+                <button class="filter-btn">Amendments</button>
+                <button class="filter-btn">Notifications</button>
+                <button class="filter-btn">Circulars</button>
+            </div>
+        </div>
+
+        <div class="news-layout">
+            <div class="news-feed" id="news-feed">
+                <!-- Loading indicator -->
+                <div id="news-loading" style="text-align: center; padding: 60px;">
+                    <div
+                        style="width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--primary-400); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px;">
+                    </div>
+                    <p style="color: var(--gray-400);">Loading legal news...</p>
+                </div>
+                <div class="news-card featured">
+                    <div class="news-card-header">
+                        <span class="news-category judgment">
+                            <i data-lucide="gavel"></i>
+                            Supreme Court
+                        </span>
+                        <span class="news-card-time">2 hours ago</span>
+                    </div>
+                    <h3 class="news-card-title">Supreme Court Upholds Right to Privacy in Digital Age: Landmark Judgment
+                        on Data Protection</h3>
+                    <p class="news-card-excerpt">In a significant ruling, the Supreme Court expanded the scope of right
+                        to privacy under Article 21 to include digital privacy, setting new standards for data
+                        protection in India. The five-judge Constitution Bench held that...</p>
+                    <div class="news-card-meta">
+                        <span class="news-meta-item">
+                            <i data-lucide="building-2"></i>
+                            Constitution Bench
+                        </span>
+                        <span class="news-meta-item">
+                            <i data-lucide="users"></i>
+                            CJI D.Y. Chandrachud
+                        </span>
+                        <div class="news-card-actions">
+                            <button class="news-action-btn"><i data-lucide="bookmark"></i></button>
+                            <button class="news-action-btn"><i data-lucide="share-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="news-card">
+                    <div class="news-card-header">
+                        <span class="news-category amendment">
+                            <i data-lucide="file-edit"></i>
+                            Amendment
+                        </span>
+                        <span class="news-card-time">5 hours ago</span>
+                    </div>
+                    <h3 class="news-card-title">Digital Personal Data Protection Rules 2024 Notified by Government</h3>
+                    <p class="news-card-excerpt">The Ministry of Electronics and IT has notified the comprehensive rules
+                        under the Digital Personal Data Protection Act, 2023. The rules prescribe detailed procedures
+                        for consent, data processing, and penalties...</p>
+                    <div class="news-card-meta">
+                        <span class="news-meta-item">
+                            <i data-lucide="calendar"></i>
+                            Effective: Jan 1, 2025
+                        </span>
+                        <div class="news-card-actions">
+                            <button class="news-action-btn"><i data-lucide="bookmark"></i></button>
+                            <button class="news-action-btn"><i data-lucide="share-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="news-card">
+                    <div class="news-card-header">
+                        <span class="news-category judgment">
+                            <i data-lucide="landmark"></i>
+                            Delhi High Court
+                        </span>
+                        <span class="news-card-time">Yesterday</span>
+                    </div>
+                    <h3 class="news-card-title">Delhi HC Issues Comprehensive Guidelines on Bail in Economic Offences
+                    </h3>
+                    <p class="news-card-excerpt">The Delhi High Court has issued detailed guidelines for grant of bail
+                        in economic offences, emphasizing the distinction between serious financial crimes and technical
+                        violations...</p>
+                    <div class="news-card-meta">
+                        <span class="news-meta-item">
+                            <i data-lucide="users"></i>
+                            Division Bench
+                        </span>
+                        <div class="news-card-actions">
+                            <button class="news-action-btn"><i data-lucide="bookmark"></i></button>
+                            <button class="news-action-btn"><i data-lucide="share-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="news-card">
+                    <div class="news-card-header">
+                        <span class="news-category notification">
+                            <i data-lucide="bell"></i>
+                            Notification
+                        </span>
+                        <span class="news-card-time">2 days ago</span>
+                    </div>
+                    <h3 class="news-card-title">SEBI Notifies New Regulations for Alternative Investment Funds</h3>
+                    <p class="news-card-excerpt">SEBI has issued new regulations amending the AIF Regulations, 2012,
+                        introducing stricter disclosure requirements and governance norms for Category III AIFs...</p>
+                    <div class="news-card-meta">
+                        <span class="news-meta-item">
+                            <i data-lucide="building"></i>
+                            SEBI
+                        </span>
+                        <div class="news-card-actions">
+                            <button class="news-action-btn"><i data-lucide="bookmark"></i></button>
+                            <button class="news-action-btn"><i data-lucide="share-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="news-card">
+                    <div class="news-card-header">
+                        <span class="news-category circular">
+                            <i data-lucide="file-text"></i>
+                            Circular
+                        </span>
+                        <span class="news-card-time">3 days ago</span>
+                    </div>
+                    <h3 class="news-card-title">RBI Issues Master Circular on Digital Lending Guidelines</h3>
+                    <p class="news-card-excerpt">The Reserve Bank of India has consolidated all existing instructions on
+                        digital lending into a comprehensive master circular, effective immediately for all regulated
+                        entities...</p>
+                    <div class="news-card-meta">
+                        <span class="news-meta-item">
+                            <i data-lucide="building"></i>
+                            RBI
+                        </span>
+                        <div class="news-card-actions">
+                            <button class="news-action-btn"><i data-lucide="bookmark"></i></button>
+                            <button class="news-action-btn"><i data-lucide="share-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="news-sidebar">
+                <div class="sidebar-widget">
+                    <h3 class="widget-title"><i data-lucide="bell"></i> My Alerts</h3>
+                    <div class="alert-list">
+                        <div class="alert-item">
+                            <div class="alert-icon"><i data-lucide="gavel"></i></div>
+                            <div class="alert-content">
+                                <div class="alert-name">Supreme Court Judgments</div>
+                                <div class="alert-count">12 new today</div>
+                            </div>
+                            <label class="toggle-switch-small">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider-small"></span>
+                            </label>
+                        </div>
+                        <div class="alert-item">
+                            <div class="alert-icon"><i data-lucide="file-edit"></i></div>
+                            <div class="alert-content">
+                                <div class="alert-name">Tax Law Updates</div>
+                                <div class="alert-count">3 new this week</div>
+                            </div>
+                            <label class="toggle-switch-small">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider-small"></span>
+                            </label>
+                        </div>
+                        <div class="alert-item">
+                            <div class="alert-icon"><i data-lucide="building"></i></div>
+                            <div class="alert-content">
+                                <div class="alert-name">Corporate Law</div>
+                                <div class="alert-count">5 new this week</div>
+                            </div>
+                            <label class="toggle-switch-small">
+                                <input type="checkbox">
+                                <span class="toggle-slider-small"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost btn-block" style="margin-top: var(--space-md);">
+                        <i data-lucide="plus"></i>
+                        Add New Alert
+                    </button>
+                </div>
+
+                <div class="sidebar-widget">
+                    <h3 class="widget-title"><i data-lucide="trending-up"></i> Trending</h3>
+                    <div class="trending-list">
+                        <div class="trending-item">
+                            <span class="trending-rank">1</span>
+                            <div class="trending-content">
+                                <div class="trending-title">Bharatiya Nyaya Sanhita Implementation</div>
+                                <div class="trending-meta">245 articles this week</div>
+                            </div>
+                        </div>
+                        <div class="trending-item">
+                            <span class="trending-rank">2</span>
+                            <div class="trending-content">
+                                <div class="trending-title">Electoral Bonds Case Verdict</div>
+                                <div class="trending-meta">189 articles this week</div>
+                            </div>
+                        </div>
+                        <div class="trending-item">
+                            <span class="trending-rank">3</span>
+                            <div class="trending-content">
+                                <div class="trending-title">Digital Personal Data Protection</div>
+                                <div class="trending-meta">156 articles this week</div>
+                            </div>
+                        </div>
+                        <div class="trending-item">
+                            <span class="trending-rank">4</span>
+                            <div class="trending-content">
+                                <div class="trending-title">Article 370 Review Petition</div>
+                                <div class="trending-meta">132 articles this week</div>
+                            </div>
+                        </div>
+                        <div class="trending-item">
+                            <span class="trending-rank">5</span>
+                            <div class="trending-content">
+                                <div class="trending-title">GST Council Decisions</div>
+                                <div class="trending-meta">98 articles this week</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-widget">
+                    <h3 class="widget-title"><i data-lucide="calendar"></i> Upcoming</h3>
+                    <div class="trending-list">
+                        <div class="trending-item">
+                            <div class="trending-content">
+                                <div class="trending-title">Supreme Court Winter Break</div>
+                                <div class="trending-meta">Dec 20 - Jan 1, 2025</div>
+                            </div>
+                        </div>
+                        <div class="trending-item">
+                            <div class="trending-content">
+                                <div class="trending-title">Income Tax Filing Deadline</div>
+                                <div class="trending-meta">Dec 31, 2024</div>
+                            </div>
+                        </div>
+                        <div class="trending-item">
+                            <div class="trending-content">
+                                <div class="trending-title">BNS/BNSS Full Implementation</div>
+                                <div class="trending-meta">Jan 1, 2025</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="services/database-service.js"></script>
+    <script src="services/legal-data-service.js"></script>
+    <script src="services/news-service.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // DOM Elements
+        const newsFeed = document.getElementById('news-feed');
+        const newsLoading = document.getElementById('news-loading');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        let currentCategory = 'general';
+
+        // Category mapping
+        const categoryMap = {
+            'All': 'general',
+            'Judgments': 'supreme-court',
+            'Amendments': 'legislation',
+            'Notifications': 'general',
+            'Circulars': 'general'
+        };
+
+        // Load news on page load
+        async function loadNews(category = 'general') {
+            try {
+                newsLoading.style.display = 'block';
+
+                // Clear existing news cards (keep loading indicator)
+                const newsCards = newsFeed.querySelectorAll('.news-card');
+                newsCards.forEach(card => card.remove());
+
+                // Fetch news
+                const news = await window.newsService.fetchNews(category, 8);
+
+                // Hide loading
+                newsLoading.style.display = 'none';
+
+                // Display news
+                if (news.length === 0) {
+                    newsFeed.innerHTML = `
+                        <div style="text-align: center; padding: 60px; color: var(--gray-400);">
+                            <i data-lucide="newspaper" style="width: 48px; height: 48px; margin-bottom: 16px;"></i>
+                            <h3 style="color: white;">No news available</h3>
+                            <p>Check back later for updates</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                    return;
+                }
+
+                // Create news cards
+                news.forEach((item, index) => {
+                    const card = createNewsCard(item, index === 0);
+                    newsFeed.appendChild(card);
+                });
+
+                lucide.createIcons();
+
+                // Log event
+                if (window.dbService) {
+                    window.dbService.logEvent('news_viewed', { category });
+                }
+
+            } catch (error) {
+                console.error('Error loading news:', error);
+                newsLoading.innerHTML = `
+                    <p style="color: var(--error);">Failed to load news. Please try again.</p>
+                    <button class="btn btn-ghost" onclick="loadNews('${category}')">Retry</button>
+                `;
+            }
+        }
+
+        // Create news card element
+        function createNewsCard(item, isFeatured = false) {
+            const card = document.createElement('div');
+            card.className = `news-card${isFeatured ? ' featured' : ''}`;
+
+            // Determine category style
+            const categoryStyles = {
+                'Supreme Court': { class: 'judgment', icon: 'gavel' },
+                'High Court': { class: 'judgment', icon: 'landmark' },
+                'Legislation': { class: 'amendment', icon: 'file-edit' },
+                'Constitutional': { class: 'judgment', icon: 'scroll' },
+                'Corporate Law': { class: 'circular', icon: 'building' },
+                'Legal News': { class: 'notification', icon: 'newspaper' }
+            };
+            const categoryStyle = categoryStyles[item.category] || { class: 'notification', icon: 'newspaper' };
+
+            // Format time
+            const timeAgo = window.newsService.formatRelativeTime(item.publishedAt);
+
+            card.innerHTML = `
+                <div class="news-card-header">
+                    <span class="news-category ${categoryStyle.class}">
+                        <i data-lucide="${categoryStyle.icon}"></i>
+                        ${item.category}
+                    </span>
+                    <span class="news-card-time">${timeAgo}</span>
+                </div>
+                <h3 class="news-card-title">${escapeHtml(item.title)}</h3>
+                <p class="news-card-excerpt">${escapeHtml(item.description || '')}</p>
+                <div class="news-card-meta">
+                    <span class="news-meta-item">
+                        <i data-lucide="building-2"></i>
+                        ${escapeHtml(item.source)}
+                    </span>
+                    ${item.author ? `
+                    <span class="news-meta-item">
+                        <i data-lucide="user"></i>
+                        ${escapeHtml(item.author)}
+                    </span>` : ''}
+                    <div class="news-card-actions">
+                        <button class="news-action-btn" onclick="bookmarkNews('${item.id}', '${escapeHtml(item.title).replace(/'/g, "\\'")}')"><i data-lucide="bookmark"></i></button>
+                        <button class="news-action-btn" onclick="shareNews('${item.url}')"><i data-lucide="share-2"></i></button>
+                    </div>
+                </div>
+            `;
+
+            // Add click handler to open news
+            card.addEventListener('click', (e) => {
+                if (!e.target.closest('.news-action-btn')) {
+                    if (item.url && item.url !== '#') {
+                        window.open(item.url, '_blank');
+                    }
+                }
+            });
+
+            return card;
+        }
+
+        // Bookmark news
+        function bookmarkNews(id, title) {
+            if (window.dbService) {
+                window.dbService.saveBookmark({
+                    type: 'news',
+                    title: title,
+                    citation: 'News Article'
+                }).then(() => {
+                    showToast('News bookmarked!');
+                });
+            }
+        }
+
+        // Share news
+        function shareNews(url) {
+            if (url && url !== '#') {
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Link copied!');
+                });
+            } else {
+                showToast('Article link not available');
+            }
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; background: rgba(16, 185, 129, 0.95); color: white; border-radius: 8px; z-index: 1000; animation: fadeIn 0.3s ease;';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Filter buttons
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const category = categoryMap[btn.textContent.trim()] || 'general';
+                loadNews(category);
+            });
+        });
+
+        // Add animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin { to { transform: rotate(360deg); } }
+            @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        `;
+        document.head.appendChild(style);
+
+        // Load initial news
+        loadNews();
+    </script>
+</body>
+
+</html>

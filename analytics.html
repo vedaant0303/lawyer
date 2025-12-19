@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Legal Analytics Dashboard - Sambidhan AI">
+    <title>Analytics | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+    <style>
+        .analytics-page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .analytics-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+        }
+
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .analytics-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            color: white;
+        }
+
+        .date-range-picker {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            color: var(--gray-300);
+        }
+
+        .date-range-picker svg {
+            width: 18px;
+            height: 18px;
+            color: var(--gray-500);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-md);
+        }
+
+        .stat-card-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-card-icon svg {
+            width: 22px;
+            height: 22px;
+            color: var(--primary-400);
+        }
+
+        .stat-card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: var(--space-xs);
+        }
+
+        .stat-card-label {
+            color: var(--gray-400);
+            font-size: 0.875rem;
+        }
+
+        .stat-card-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: var(--radius-full);
+            margin-top: var(--space-sm);
+        }
+
+        .stat-card-trend.up {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .stat-card-trend.down {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .chart-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .insight-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+        }
+
+        .insight-card h3 {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 1rem;
+            color: white;
+            margin-bottom: var(--space-lg);
+        }
+
+        .insight-card h3 svg {
+            width: 20px;
+            height: 20px;
+            color: var(--primary-400);
+        }
+
+        .insight-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .insight-rank {
+            width: 28px;
+            height: 28px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary-400);
+        }
+
+        .insight-content {
+            flex: 1;
+        }
+
+        .insight-name {
+            font-size: 0.875rem;
+            color: white;
+            margin-bottom: 2px;
+        }
+
+        .insight-meta {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .insight-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--primary-400);
+        }
+
+        .progress-bar-mini {
+            width: 60px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-mini .fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 3px;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .analytics-main {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="analytics-page">
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <div class="logo-icon"><img src="assets/scales-icon.png" alt="Sambidhan AI" class="logo-image"></div>
+            <span class="logo-text">Sambidhan AI</span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">
+                <a href="dashboard.html" class="sidebar-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="sidebar-link">
+                    <i data-lucide="search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="analytics.html" class="sidebar-link active">
+                    <i data-lucide="bar-chart-3"></i>
+                    <span>Analytics</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Tools</div>
+                <a href="ai-assistant.html" class="sidebar-link">
+                    <i data-lucide="bot"></i>
+                    <span>AI Assistant</span>
+                </a>
+                <a href="document-analyzer.html" class="sidebar-link">
+                    <i data-lucide="file-scan"></i>
+                    <span>Document Analyzer</span>
+                </a>
+                <a href="drafting.html" class="sidebar-link">
+                    <i data-lucide="pen-tool"></i>
+                    <span>Document Drafting</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">RS</div>
+                <div class="user-info">
+                    <div class="user-name">Rajesh Sharma</div>
+                    <div class="user-plan">Professional Plan</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="analytics-main">
+        <div class="analytics-header">
+            <h1>📊 Research Analytics</h1>
+            <div class="date-range-picker">
+                <i data-lucide="calendar"></i>
+                <span>Last 30 Days</span>
+                <i data-lucide="chevron-down"></i>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon"><i data-lucide="search"></i></div>
+                </div>
+                <div class="stat-card-value">1,247</div>
+                <div class="stat-card-label">Total Searches</div>
+                <span class="stat-card-trend up"><i data-lucide="trending-up"></i> +23% from last month</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon"><i data-lucide="file-text"></i></div>
+                </div>
+                <div class="stat-card-value">342</div>
+                <div class="stat-card-label">Cases Viewed</div>
+                <span class="stat-card-trend up"><i data-lucide="trending-up"></i> +15% from last month</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon"><i data-lucide="clock"></i></div>
+                </div>
+                <div class="stat-card-value">47h</div>
+                <div class="stat-card-label">Research Time</div>
+                <span class="stat-card-trend down"><i data-lucide="trending-down"></i> -8% (more efficient!)</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-card-icon"><i data-lucide="brain"></i></div>
+                </div>
+                <div class="stat-card-value">89</div>
+                <div class="stat-card-label">AI Queries Used</div>
+                <span class="stat-card-trend up"><i data-lucide="trending-up"></i> +45% from last month</span>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Research Activity</h3>
+                    <select
+                        style="padding: 6px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--gray-300);">
+                        <option>Last 7 days</option>
+                        <option selected>Last 30 days</option>
+                        <option>Last 90 days</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Research by Court</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="courtChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights -->
+        <div class="insights-grid">
+            <div class="insight-card">
+                <h3><i data-lucide="hash"></i> Top Search Terms</h3>
+                <div class="insight-list">
+                    <div class="insight-item">
+                        <span class="insight-rank">1</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Motor Vehicles Act</div>
+                            <div class="insight-meta">156 searches</div>
+                        </div>
+                        <div class="progress-bar-mini">
+                            <div class="fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">2</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Article 21</div>
+                            <div class="insight-meta">134 searches</div>
+                        </div>
+                        <div class="progress-bar-mini">
+                            <div class="fill" style="width: 86%"></div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">3</span>
+                        <div class="insight-content">
+                            <div class="insight-name">IPC Section 420</div>
+                            <div class="insight-meta">98 searches</div>
+                        </div>
+                        <div class="progress-bar-mini">
+                            <div class="fill" style="width: 63%"></div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">4</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Arbitration Act</div>
+                            <div class="insight-meta">87 searches</div>
+                        </div>
+                        <div class="progress-bar-mini">
+                            <div class="fill" style="width: 56%"></div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">5</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Contract breach</div>
+                            <div class="insight-meta">72 searches</div>
+                        </div>
+                        <div class="progress-bar-mini">
+                            <div class="fill" style="width: 46%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insight-card">
+                <h3><i data-lucide="bookmark"></i> Most Bookmarked</h3>
+                <div class="insight-list">
+                    <div class="insight-item">
+                        <span class="insight-rank">1</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Kesavananda Bharati</div>
+                            <div class="insight-meta">AIR 1973 SC 1461</div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">2</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Maneka Gandhi</div>
+                            <div class="insight-meta">AIR 1978 SC 597</div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">3</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Pranay Sethi</div>
+                            <div class="insight-meta">(2017) 16 SCC 680</div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">4</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Vishaka Guidelines</div>
+                            <div class="insight-meta">AIR 1997 SC 3011</div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">5</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Navtej Singh Johar</div>
+                            <div class="insight-meta">AIR 2018 SC 4321</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insight-card">
+                <h3><i data-lucide="users"></i> Judge Statistics</h3>
+                <div class="insight-list">
+                    <div class="insight-item">
+                        <span class="insight-rank">1</span>
+                        <div class="insight-content">
+                            <div class="insight-name">D.Y. Chandrachud, CJI</div>
+                            <div class="insight-meta">45 cases researched</div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">2</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Sanjiv Khanna, J</div>
+                            <div class="insight-meta">38 cases researched</div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">3</span>
+                        <div class="insight-content">
+                            <div class="insight-name">B.R. Gavai, J</div>
+                            <div class="insight-meta">32 cases researched</div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">4</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Surya Kant, J</div>
+                            <div class="insight-meta">28 cases researched</div>
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <span class="insight-rank">5</span>
+                        <div class="insight-content">
+                            <div class="insight-name">Hima Kohli, J</div>
+                            <div class="insight-meta">24 cases researched</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Activity Chart
+        const activityCtx = document.getElementById('activityChart').getContext('2d');
+        new Chart(activityCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Searches',
+                    data: [245, 312, 289, 401],
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Cases Viewed',
+                    data: [67, 89, 78, 108],
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#9ca3af' }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#9ca3af' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#9ca3af' }
+                    }
+                }
+            }
+        });
+
+        // Court Chart
+        const courtCtx = document.getElementById('courtChart').getContext('2d');
+        new Chart(courtCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Supreme Court', 'Delhi HC', 'Bombay HC', 'Other HCs', 'Tribunals'],
+                datasets: [{
+                    data: [35, 25, 18, 15, 7],
+                    backgroundColor: [
+                        '#6366f1',
+                        '#8b5cf6',
+                        '#a855f7',
+                        '#c084fc',
+                        '#e879f9'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#9ca3af', padding: 15 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

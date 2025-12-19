@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Powered Document Drafting - Sambidhan AI">
+    <title>Document Drafting | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="config.js"></script>
+    <script src="services/ai-service.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+    <style>
+        .drafting-page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .drafting-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+        }
+
+        .drafting-header {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .drafting-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            color: white;
+            margin-bottom: var(--space-sm);
+        }
+
+        .drafting-header p {
+            color: var(--gray-400);
+        }
+
+        .templates-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .templates-section h2 {
+            font-size: 1.125rem;
+            color: white;
+            margin-bottom: var(--space-lg);
+        }
+
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .template-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .template-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .template-card.active {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary-500);
+        }
+
+        .template-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-md);
+        }
+
+        .template-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-400);
+        }
+
+        .template-name {
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-xs);
+        }
+
+        .template-desc {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: var(--space-xl);
+        }
+
+        .editor-sidebar {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+        }
+
+        .editor-sidebar h3 {
+            font-size: 1rem;
+            color: white;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .field-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 0.8125rem;
+            color: var(--gray-400);
+            margin-bottom: var(--space-xs);
+        }
+
+        .field-group input,
+        .field-group textarea,
+        .field-group select {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .field-group input:focus,
+        .field-group textarea:focus,
+        .field-group select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .field-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .field-group select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .editor-main {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            border-bottom: none;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-btn {
+            width: 36px;
+            height: 36px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .toolbar-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-400);
+        }
+
+        .toolbar-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .toolbar-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 var(--space-sm);
+        }
+
+        .editor-content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            padding: var(--space-xl);
+            min-height: 500px;
+            position: relative;
+        }
+
+        .editor-content .document-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: white;
+            text-align: center;
+            margin-bottom: var(--space-xl);
+            padding-bottom: var(--space-lg);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .editor-content .document-body {
+            color: var(--gray-300);
+            line-height: 2;
+            font-size: 0.9375rem;
+            min-height: 300px;
+            outline: none;
+            font-family: 'Times New Roman', Georgia, serif;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .editor-content .document-body[contenteditable="true"]:focus {
+            outline: none;
+        }
+
+        .editor-content .document-body p {
+            margin-bottom: var(--space-lg);
+            text-align: justify;
+        }
+
+        .editor-content .document-body .placeholder {
+            background: rgba(99, 102, 241, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--primary-300);
+        }
+
+        /* Signature block styling */
+        .editor-content .document-body .signature-block {
+            text-align: right;
+            margin-top: 40px;
+        }
+
+        .editor-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-md);
+            margin-top: var(--space-lg);
+            flex-wrap: wrap;
+        }
+
+        .ai-suggestions {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+            margin-top: var(--space-lg);
+        }
+
+        .ai-suggestions h4 {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 0.875rem;
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+
+        .ai-suggestions h4 svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary-400);
+        }
+
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        .suggestion-chip {
+            padding: var(--space-xs) var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+            font-size: 0.8125rem;
+            color: var(--gray-300);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: var(--space-md);
+            border-radius: var(--radius-xl);
+            z-index: 10;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-overlay .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(99, 102, 241, 0.3);
+            border-top-color: var(--primary-500);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-overlay p {
+            color: var(--gray-300);
+            font-size: 0.9375rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+            border: 1px solid #e2e8f0;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success i {
+            color: #10b981;
+        }
+
+        .toast.error i {
+            color: #ef4444;
+        }
+
+        .toast.info i {
+            color: #3b82f6;
+        }
+
+        /* Translation Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: #1a1a2e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal h3 {
+            color: white;
+            margin-bottom: var(--space-lg);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-md);
+            margin-top: var(--space-xl);
+        }
+
+        @media (max-width: 1200px) {
+            .templates-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .drafting-main {
+                margin-left: 0;
+            }
+
+            .templates-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="drafting-page">
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <div class="logo-icon-box">
+                <img src="assets/scales-icon.png" alt="Sambidhan">
+            </div>
+            <div class="logo-text-group">
+                <span class="logo-title">SAMBIDHAN</span>
+                <span class="logo-tagline">Indian Legal Research<br>Platform</span>
+            </div>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">
+                <a href="dashboard.html" class="sidebar-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="sidebar-link">
+                    <i data-lucide="search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="ai-assistant.html" class="sidebar-link">
+                    <i data-lucide="bot"></i>
+                    <span>AI Assistant</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Tools</div>
+                <a href="drafting.html" class="sidebar-link active">
+                    <i data-lucide="pen-tool"></i>
+                    <span>Document Drafting</span>
+                </a>
+                <a href="document-analyzer.html" class="sidebar-link">
+                    <i data-lucide="file-scan"></i>
+                    <span>Document Analyzer</span>
+                </a>
+                <a href="compare.html" class="sidebar-link">
+                    <i data-lucide="file-diff"></i>
+                    <span>Compare Sections</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">RS</div>
+                <div class="user-info">
+                    <div class="user-name">Rajesh Sharma</div>
+                    <div class="user-plan">Professional Plan</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="drafting-main">
+        <div class="drafting-header">
+            <h1>✍️ AI Document Drafting</h1>
+            <p>Generate professional legal documents instantly using Gemini AI. Select a template, fill in the details,
+                and let AI do the rest.</p>
+        </div>
+
+        <div class="templates-section">
+            <h2>📋 Select Document Template</h2>
+            <div class="templates-grid">
+                <div class="template-card active" data-template="notice">
+                    <div class="template-icon"><i data-lucide="mail"></i></div>
+                    <div class="template-name">Legal Notice</div>
+                    <div class="template-desc">Demand, eviction, recovery notices</div>
+                </div>
+                <div class="template-card" data-template="contract">
+                    <div class="template-icon"><i data-lucide="handshake"></i></div>
+                    <div class="template-name">Contract/Agreement</div>
+                    <div class="template-desc">Service, employment, NDA agreements</div>
+                </div>
+                <div class="template-card" data-template="petition">
+                    <div class="template-icon"><i data-lucide="scroll"></i></div>
+                    <div class="template-name">Petition</div>
+                    <div class="template-desc">Writ, civil, criminal petitions</div>
+                </div>
+                <div class="template-card" data-template="affidavit">
+                    <div class="template-icon"><i data-lucide="file-check"></i></div>
+                    <div class="template-name">Affidavit</div>
+                    <div class="template-desc">General, court, identity affidavits</div>
+                </div>
+                <div class="template-card" data-template="reply">
+                    <div class="template-icon"><i data-lucide="reply"></i></div>
+                    <div class="template-name">Reply/Response</div>
+                    <div class="template-desc">Written statements, counter claims</div>
+                </div>
+                <div class="template-card" data-template="bail">
+                    <div class="template-icon"><i data-lucide="unlock"></i></div>
+                    <div class="template-name">Bail Application</div>
+                    <div class="template-desc">Regular, anticipatory bail</div>
+                </div>
+                <div class="template-card" data-template="poa">
+                    <div class="template-icon"><i data-lucide="user-check"></i></div>
+                    <div class="template-name">Power of Attorney</div>
+                    <div class="template-desc">General, special POA</div>
+                </div>
+                <div class="template-card" data-template="complaint">
+                    <div class="template-icon"><i data-lucide="alert-circle"></i></div>
+                    <div class="template-name">Complaint</div>
+                    <div class="template-desc">Criminal, consumer complaints</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="editor-container">
+            <div class="editor-sidebar">
+                <h3>📝 Document Details</h3>
+                <div id="form-fields">
+                    <!-- Dynamic form fields will be inserted here -->
+                </div>
+
+                <button class="btn btn-primary btn-block" id="generate-btn" style="margin-top: var(--space-lg);">
+                    <i data-lucide="sparkles"></i>
+                    Generate with AI
+                </button>
+
+                <button class="btn btn-outline btn-block" id="improve-btn"
+                    style="margin-top: var(--space-md); display: none;">
+                    <i data-lucide="wand-2"></i>
+                    Improve Document
+                </button>
+            </div>
+
+            <div class="editor-main">
+                <div class="editor-toolbar">
+                    <button class="toolbar-btn" title="Bold" onclick="formatDoc('bold')"><i
+                            data-lucide="bold"></i></button>
+                    <button class="toolbar-btn" title="Italic" onclick="formatDoc('italic')"><i
+                            data-lucide="italic"></i></button>
+                    <button class="toolbar-btn" title="Underline" onclick="formatDoc('underline')"><i
+                            data-lucide="underline"></i></button>
+                    <div class="toolbar-divider"></div>
+                    <button class="toolbar-btn" title="Align Left" onclick="formatDoc('justifyLeft')"><i
+                            data-lucide="align-left"></i></button>
+                    <button class="toolbar-btn" title="Align Center" onclick="formatDoc('justifyCenter')"><i
+                            data-lucide="align-center"></i></button>
+                    <button class="toolbar-btn" title="Align Right" onclick="formatDoc('justifyRight')"><i
+                            data-lucide="align-right"></i></button>
+                    <div class="toolbar-divider"></div>
+                    <button class="toolbar-btn" title="List" onclick="formatDoc('insertUnorderedList')"><i
+                            data-lucide="list"></i></button>
+                    <button class="toolbar-btn" title="Numbered List" onclick="formatDoc('insertOrderedList')"><i
+                            data-lucide="list-ordered"></i></button>
+                    <div class="toolbar-divider"></div>
+                    <button class="toolbar-btn" title="Undo" onclick="formatDoc('undo')"><i
+                            data-lucide="undo"></i></button>
+                    <button class="toolbar-btn" title="Redo" onclick="formatDoc('redo')"><i
+                            data-lucide="redo"></i></button>
+                    <div style="flex: 1;"></div>
+                    <button class="btn btn-ghost" id="translate-btn">
+                        <i data-lucide="languages"></i>
+                        Translate
+                    </button>
+                </div>
+
+                <div class="editor-content" id="editor-content">
+                    <div class="loading-overlay" id="loading-overlay">
+                        <div class="spinner"></div>
+                        <p id="loading-text">Generating document with AI...</p>
+                    </div>
+                    <div class="document-title" id="document-title">LEGAL NOTICE</div>
+                    <div class="document-body" id="document-body" contenteditable="true">
+                        <p style="text-align: center; color: var(--gray-500); padding: 60px 20px;">
+                            <i data-lucide="file-text" style="width: 48px; height: 48px; margin-bottom: 16px;"></i><br>
+                            Select a template and fill in the details above,<br>
+                            then click <strong>"Generate with AI"</strong> to create your document.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="ai-suggestions" id="ai-suggestions" style="display: none;">
+                    <h4><i data-lucide="sparkles"></i> AI Suggestions</h4>
+                    <div class="suggestion-chips" id="suggestion-chips">
+                        <!-- Dynamic suggestions will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn btn-outline" id="copy-btn">
+                        <i data-lucide="copy"></i>
+                        Copy
+                    </button>
+                    <button class="btn btn-outline" id="print-btn">
+                        <i data-lucide="printer"></i>
+                        Print
+                    </button>
+                    <button class="btn btn-primary" id="download-btn">
+                        <i data-lucide="file-down"></i>
+                        Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Translation Modal -->
+    <div class="modal-overlay" id="translate-modal">
+        <div class="modal">
+            <h3>🌐 Translate Document</h3>
+            <div class="field-group">
+                <label>Select Target Language</label>
+                <select id="target-language">
+                    <option value="hindi">Hindi (हिंदी)</option>
+                    <option value="marathi">Marathi (मराठी)</option>
+                    <option value="tamil">Tamil (தமிழ்)</option>
+                    <option value="telugu">Telugu (తెలుగు)</option>
+                    <option value="bengali">Bengali (বাংলা)</option>
+                    <option value="gujarati">Gujarati (ગુજરાતી)</option>
+                    <option value="kannada">Kannada (ಕನ್ನಡ)</option>
+                    <option value="punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeTranslateModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="translateDocument()">
+                    <i data-lucide="languages"></i>
+                    Translate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Initialize AI Service
+        let aiService;
+        document.addEventListener('DOMContentLoaded', () => {
+            aiService = new AIService();
+            window.aiService = aiService;
+            loadTemplateForm('notice');
+        });
+
+        // Current template
+        let currentTemplate = 'notice';
+        let generatedContent = '';
+
+        // Template configurations
+        const templateConfigs = {
+            notice: {
+                title: 'LEGAL NOTICE',
+                fields: [
+                    { id: 'sender_name', label: 'Client/Sender Name', type: 'text', placeholder: 'Your full name' },
+                    { id: 'sender_address', label: 'Client/Sender Address', type: 'textarea', placeholder: 'Complete address' },
+                    { id: 'recipient_name', label: 'Recipient Name', type: 'text', placeholder: "Recipient's name" },
+                    { id: 'recipient_address', label: 'Recipient Address', type: 'textarea', placeholder: "Recipient's address" },
+                    {
+                        id: 'notice_type', label: 'Notice Type', type: 'select', options: [
+                            { value: '', label: 'Select type' },
+                            { value: 'demand', label: 'Demand Notice' },
+                            { value: 'eviction', label: 'Eviction Notice' },
+                            { value: 'recovery', label: 'Money Recovery' },
+                            { value: 'breach', label: 'Breach of Contract' },
+                            { value: 'defamation', label: 'Defamation' },
+                            { value: 'cheque_bounce', label: 'Cheque Bounce (NI Act)' }
+                        ]
+                    },
+                    { id: 'amount', label: 'Amount (if applicable)', type: 'text', placeholder: '₹ 0.00' },
+                    { id: 'facts', label: 'Facts/Description', type: 'textarea', placeholder: 'Brief description of the matter...', rows: 4 },
+                    { id: 'relief', label: 'Relief Sought', type: 'textarea', placeholder: 'What action do you want the recipient to take?', rows: 3 },
+                    { id: 'advocate_name', label: 'Advocate Name', type: 'text', placeholder: 'Adv. Full Name' },
+                    { id: 'advocate_enroll', label: 'Enrolment Number', type: 'text', placeholder: 'e.g., MH/1234/2020' },
+                    { id: 'advocate_address', label: 'Advocate Office Address', type: 'textarea', placeholder: 'Office address', rows: 2 },
+                    { id: 'advocate_phone', label: 'Advocate Phone', type: 'text', placeholder: '+91 9876543210' },
+                    { id: 'advocate_email', label: 'Advocate Email', type: 'text', placeholder: 'advocate@email.com' }
+                ],
+                suggestions: ['Add limitation period clause', 'Include jurisdiction clause', 'Add interest calculation', 'Reference relevant case law', 'Add acknowledgment proof']
+            },
+            contract: {
+                title: 'CONTRACT / AGREEMENT',
+                fields: [
+                    {
+                        id: 'contract_type', label: 'Contract Type', type: 'select', options: [
+                            { value: '', label: 'Select type' },
+                            { value: 'service', label: 'Service Agreement' },
+                            { value: 'employment', label: 'Employment Contract' },
+                            { value: 'nda', label: 'Non-Disclosure Agreement' },
+                            { value: 'rental', label: 'Rental Agreement' },
+                            { value: 'sale', label: 'Sale Agreement' },
+                            { value: 'partnership', label: 'Partnership Deed' },
+                            { value: 'consultancy', label: 'Consultancy Agreement' }
+                        ]
+                    },
+                    { id: 'party1_name', label: 'First Party Name', type: 'text', placeholder: 'Full name/Company name' },
+                    { id: 'party1_address', label: 'First Party Address', type: 'textarea', placeholder: 'Complete address' },
+                    { id: 'party2_name', label: 'Second Party Name', type: 'text', placeholder: 'Full name/Company name' },
+                    { id: 'party2_address', label: 'Second Party Address', type: 'textarea', placeholder: 'Complete address' },
+                    { id: 'consideration', label: 'Consideration/Payment', type: 'text', placeholder: '₹ Amount or terms' },
+                    { id: 'duration', label: 'Duration/Term', type: 'text', placeholder: 'e.g., 1 year, 6 months' },
+                    { id: 'terms', label: 'Key Terms & Conditions', type: 'textarea', placeholder: 'Main obligations, deliverables, etc.', rows: 4 }
+                ],
+                suggestions: ['Add termination clause', 'Include dispute resolution', 'Add confidentiality clause', 'Include indemnity provision', 'Add force majeure clause']
+            },
+            petition: {
+                title: 'PETITION',
+                fields: [
+                    {
+                        id: 'petition_type', label: 'Petition Type', type: 'select', options: [
+                            { value: '', label: 'Select type' },
+                            { value: 'writ', label: 'Writ Petition' },
+                            { value: 'civil', label: 'Civil Petition' },
+                            { value: 'criminal', label: 'Criminal Petition' },
+                            { value: 'review', label: 'Review Petition' },
+                            { value: 'appeal', label: 'Appeal Petition' }
+                        ]
+                    },
+                    { id: 'court_name', label: 'Court Name', type: 'text', placeholder: "e.g., Hon'ble High Court of Delhi" },
+                    { id: 'petitioner_name', label: 'Petitioner Name', type: 'text', placeholder: 'Full name' },
+                    { id: 'petitioner_address', label: 'Petitioner Address', type: 'textarea', placeholder: 'Complete address' },
+                    { id: 'respondent_name', label: 'Respondent Name', type: 'text', placeholder: 'Full name' },
+                    { id: 'respondent_address', label: 'Respondent Address', type: 'textarea', placeholder: 'Complete address' },
+                    { id: 'facts', label: 'Facts of the Case', type: 'textarea', placeholder: 'Detailed facts...', rows: 5 },
+                    { id: 'grounds', label: 'Grounds for Petition', type: 'textarea', placeholder: 'Legal grounds...', rows: 4 },
+                    { id: 'prayer', label: 'Prayer/Relief Sought', type: 'textarea', placeholder: 'What relief do you seek from the court?', rows: 3 }
+                ],
+                suggestions: ['Add relevant Articles', 'Include previous orders', 'Add urgency grounds', 'Reference precedents', 'Include interim relief']
+            },
+            affidavit: {
+                title: 'AFFIDAVIT',
+                fields: [
+                    {
+                        id: 'affidavit_type', label: 'Affidavit Type', type: 'select', options: [
+                            { value: '', label: 'Select type' },
+                            { value: 'general', label: 'General Affidavit' },
+                            { value: 'court', label: 'Court Affidavit' },
+                            { value: 'identity', label: 'Identity Affidavit' },
+                            { value: 'income', label: 'Income Affidavit' },
+                            { value: 'address', label: 'Address Proof Affidavit' },
+                            { value: 'name_change', label: 'Name Change Affidavit' }
+                        ]
+                    },
+                    { id: 'deponent_name', label: 'Deponent Name', type: 'text', placeholder: 'Full name of person making affidavit' },
+                    { id: 'deponent_father', label: "Father's/Husband's Name", type: 'text', placeholder: 'Full name' },
+                    { id: 'deponent_age', label: 'Age', type: 'text', placeholder: 'e.g., 35 years' },
+                    { id: 'deponent_address', label: 'Permanent Address', type: 'textarea', placeholder: 'Complete address' },
+                    { id: 'purpose', label: 'Purpose of Affidavit', type: 'text', placeholder: 'Why is this affidavit being made?' },
+                    { id: 'statements', label: 'Statements/Declarations', type: 'textarea', placeholder: 'What do you want to declare/state?', rows: 5 }
+                ],
+                suggestions: ['Add verification clause', 'Include oath statement', 'Add notary section', 'Reference ID proofs', 'Add witness section']
+            },
+            reply: {
+                title: 'WRITTEN STATEMENT / REPLY',
+                fields: [
+                    { id: 'case_number', label: 'Case Number', type: 'text', placeholder: 'e.g., CS No. 123/2024' },
+                    { id: 'court_name', label: 'Court Name', type: 'text', placeholder: 'Court where case is pending' },
+                    { id: 'plaintiff_name', label: 'Plaintiff/Petitioner Name', type: 'text', placeholder: 'Name of opposing party' },
+                    { id: 'defendant_name', label: 'Defendant/Respondent Name', type: 'text', placeholder: 'Your name' },
+                    { id: 'defendant_address', label: 'Defendant Address', type: 'textarea', placeholder: 'Your address' },
+                    { id: 'preliminary_objections', label: 'Preliminary Objections', type: 'textarea', placeholder: 'Any procedural or legal objections...', rows: 3 },
+                    { id: 'para_wise_reply', label: 'Reply to Allegations', type: 'textarea', placeholder: 'Your response to the claims made against you...', rows: 5 },
+                    { id: 'prayer', label: 'Prayer', type: 'textarea', placeholder: 'What relief do you seek?', rows: 2 }
+                ],
+                suggestions: ['Add counter-claim', 'Include limitation defense', 'Add jurisdiction objection', 'Reference documents', 'Add costs prayer']
+            },
+            bail: {
+                title: 'BAIL APPLICATION',
+                fields: [
+                    {
+                        id: 'bail_type', label: 'Bail Type', type: 'select', options: [
+                            { value: '', label: 'Select type' },
+                            { value: 'regular', label: 'Regular Bail' },
+                            { value: 'anticipatory', label: 'Anticipatory Bail' },
+                            { value: 'interim', label: 'Interim Bail' },
+                            { value: 'default', label: 'Default Bail' }
+                        ]
+                    },
+                    { id: 'court_name', label: 'Court Name', type: 'text', placeholder: "Hon'ble Court of..." },
+                    { id: 'fir_number', label: 'FIR Number', type: 'text', placeholder: 'e.g., FIR No. 123/2024' },
+                    { id: 'police_station', label: 'Police Station', type: 'text', placeholder: 'PS name and district' },
+                    { id: 'sections', label: 'Sections Invoked', type: 'text', placeholder: 'e.g., 420, 406 IPC' },
+                    { id: 'applicant_name', label: 'Applicant/Accused Name', type: 'text', placeholder: 'Full name' },
+                    { id: 'applicant_address', label: 'Applicant Address', type: 'textarea', placeholder: 'Permanent address' },
+                    { id: 'facts', label: 'Brief Facts', type: 'textarea', placeholder: 'Brief description of the case...', rows: 4 },
+                    { id: 'grounds', label: 'Grounds for Bail', type: 'textarea', placeholder: 'Why should bail be granted?', rows: 4 }
+                ],
+                suggestions: ['Add no flight risk', 'Include cooperation clause', 'Add sureties details', 'Reference similar cases', 'Add medical grounds']
+            },
+            poa: {
+                title: 'POWER OF ATTORNEY',
+                fields: [
+                    {
+                        id: 'poa_type', label: 'POA Type', type: 'select', options: [
+                            { value: '', label: 'Select type' },
+                            { value: 'general', label: 'General Power of Attorney' },
+                            { value: 'special', label: 'Special Power of Attorney' },
+                            { value: 'property', label: 'Property POA' },
+                            { value: 'court', label: 'Court Case POA' }
+                        ]
+                    },
+                    { id: 'principal_name', label: 'Principal Name (Grantor)', type: 'text', placeholder: 'Person giving power' },
+                    { id: 'principal_address', label: 'Principal Address', type: 'textarea', placeholder: 'Complete address' },
+                    { id: 'agent_name', label: 'Agent Name (Attorney)', type: 'text', placeholder: 'Person receiving power' },
+                    { id: 'agent_address', label: 'Agent Address', type: 'textarea', placeholder: 'Complete address' },
+                    { id: 'powers', label: 'Powers Granted', type: 'textarea', placeholder: 'What powers are being granted?', rows: 5 },
+                    { id: 'property_details', label: 'Property Details (if applicable)', type: 'textarea', placeholder: 'Property description, survey no., etc.', rows: 3 }
+                ],
+                suggestions: ['Add revocation clause', 'Include validity period', 'Add witnesses section', 'Reference property docs', 'Add registration details']
+            },
+            complaint: {
+                title: 'COMPLAINT',
+                fields: [
+                    {
+                        id: 'complaint_type', label: 'Complaint Type', type: 'select', options: [
+                            { value: '', label: 'Select type' },
+                            { value: 'criminal', label: 'Criminal Complaint' },
+                            { value: 'consumer', label: 'Consumer Complaint' },
+                            { value: 'cyber', label: 'Cyber Crime Complaint' },
+                            { value: 'cheating', label: 'Cheating/Fraud Complaint' },
+                            { value: 'harassment', label: 'Harassment Complaint' }
+                        ]
+                    },
+                    { id: 'authority', label: 'To (Authority)', type: 'text', placeholder: 'e.g., SHO, Police Station or Forum name' },
+                    { id: 'complainant_name', label: 'Complainant Name', type: 'text', placeholder: 'Your full name' },
+                    { id: 'complainant_address', label: 'Complainant Address', type: 'textarea', placeholder: 'Your complete address' },
+                    { id: 'accused_name', label: 'Accused/Opposite Party Name', type: 'text', placeholder: 'Name of person/entity complained against' },
+                    { id: 'accused_address', label: 'Accused Address', type: 'textarea', placeholder: 'Address if known' },
+                    { id: 'incident_date', label: 'Date of Incident', type: 'text', placeholder: 'When did the incident occur?' },
+                    { id: 'facts', label: 'Facts/Description', type: 'textarea', placeholder: 'Detailed description of the incident...', rows: 5 },
+                    { id: 'relief', label: 'Relief/Action Sought', type: 'textarea', placeholder: 'What action do you want?', rows: 3 }
+                ],
+                suggestions: ['Add evidence list', 'Include witness details', 'Add previous complaints', 'Reference sections', 'Add cost of damage']
+            }
+        };
+
+        // Toast function
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Load template form
+        function loadTemplateForm(templateType) {
+            currentTemplate = templateType;
+            const config = templateConfigs[templateType];
+            if (!config) return;
+
+            // Update title
+            document.getElementById('document-title').textContent = config.title;
+
+            // Generate form fields
+            const formContainer = document.getElementById('form-fields');
+            formContainer.innerHTML = '';
+
+            config.fields.forEach(field => {
+                const fieldGroup = document.createElement('div');
+                fieldGroup.className = 'field-group';
+
+                let inputHtml = '';
+                if (field.type === 'textarea') {
+                    inputHtml = `<textarea id="${field.id}" placeholder="${field.placeholder}" rows="${field.rows || 3}"></textarea>`;
+                } else if (field.type === 'select') {
+                    const optionsHtml = field.options.map(opt =>
+                        `<option value="${opt.value}">${opt.label}</option>`
+                    ).join('');
+                    inputHtml = `<select id="${field.id}">${optionsHtml}</select>`;
+                } else {
+                    inputHtml = `<input type="${field.type}" id="${field.id}" placeholder="${field.placeholder}">`;
+                }
+
+                fieldGroup.innerHTML = `
+                    <label>${field.label}</label>
+                    ${inputHtml}
+                `;
+                formContainer.appendChild(fieldGroup);
+            });
+
+            // Update suggestions
+            const suggestionsContainer = document.getElementById('suggestion-chips');
+            suggestionsContainer.innerHTML = config.suggestions.map(s =>
+                `<span class="suggestion-chip" onclick="applySuggestion('${s}')">${s}</span>`
+            ).join('');
+
+            lucide.createIcons();
+        }
+
+        // Template card click handlers
+        document.querySelectorAll('.template-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.template-card').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                loadTemplateForm(card.dataset.template);
+            });
+        });
+
+        // Generate document with AI
+        document.getElementById('generate-btn').addEventListener('click', async () => {
+            const config = templateConfigs[currentTemplate];
+            if (!config) return;
+
+            // Collect form data
+            const formData = {};
+            let hasAnyData = false;
+            config.fields.forEach(field => {
+                const el = document.getElementById(field.id);
+                formData[field.id] = el ? el.value : '';
+                if (formData[field.id]) hasAnyData = true;
+            });
+
+            if (!hasAnyData) {
+                showToast('Please fill in at least some details to generate a document.', 'error');
+                return;
+            }
+
+            // Show loading
+            const loadingOverlay = document.getElementById('loading-overlay');
+            loadingOverlay.classList.add('show');
+            document.getElementById('loading-text').textContent = 'Generating document with AI...';
+
+            try {
+                // Build prompt for AI
+                const prompt = buildDocumentPrompt(currentTemplate, config, formData);
+
+                // Call Gemini API
+                const response = await window.aiService.chat(prompt);
+
+                // Clean and display response - preserve formatting
+                let cleanedResponse = response
+                    .replace(/<\/?p>/g, '')
+                    .replace(/<br\s*\/?>/gi, '\n')
+                    .replace(/```html/gi, '')
+                    .replace(/```/g, '')
+                    .replace(/---START FORMAT---/gi, '')
+                    .replace(/---END FORMAT---/gi, '')
+                    .replace(/\*\*/g, '') // Remove markdown bold
+                    .replace(/\*/g, '')   // Remove markdown italic
+                    .trim();
+
+                // Format the document with proper HTML structure
+                // Split by double newlines for paragraphs, preserve single newlines
+                const sections = cleanedResponse.split('\n\n').filter(s => s.trim());
+                let htmlContent = '';
+
+                sections.forEach(section => {
+                    const trimmedSection = section.trim();
+                    // Check if it's a header/title (all caps or short centered text)
+                    if (trimmedSection.match(/^[A-Z\s\-_:\.]+$/) && trimmedSection.length < 100) {
+                        htmlContent += `<p style="text-align: center; font-weight: bold; margin: 20px 0;">${trimmedSection}</p>`;
+                    } else if (trimmedSection.startsWith('TO,') || trimmedSection.startsWith('FROM,') ||
+                        trimmedSection.startsWith('Date:') || trimmedSection.startsWith('Ref.')) {
+                        htmlContent += `<p style="margin: 10px 0;">${trimmedSection.replace(/\n/g, '<br>')}</p>`;
+                    } else if (trimmedSection.includes('_____') || trimmedSection.includes('Yours faithfully')) {
+                        htmlContent += `<p style="text-align: right; margin-top: 30px; white-space: pre-line;">${trimmedSection.replace(/\n/g, '<br>')}</p>`;
+                    } else {
+                        htmlContent += `<p style="text-align: justify; margin: 15px 0;">${trimmedSection.replace(/\n/g, '<br>')}</p>`;
+                    }
+                });
+
+                document.getElementById('document-body').innerHTML = htmlContent;
+                generatedContent = cleanedResponse;
+
+                // Show suggestions
+                document.getElementById('ai-suggestions').style.display = 'block';
+                document.getElementById('improve-btn').style.display = 'block';
+
+                showToast('✅ Document generated successfully!', 'success');
+
+            } catch (error) {
+                console.error('Generation error:', error);
+                showToast('Error generating document: ' + error.message, 'error');
+            } finally {
+                loadingOverlay.classList.remove('show');
+            }
+        });
+
+        // Build document prompt
+        function buildDocumentPrompt(templateType, config, formData) {
+            const currentDate = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            let prompt = `You are a professional Indian legal document drafting expert. Generate a complete, professional ${config.title} document.
+
+DOCUMENT TYPE: ${config.title}
+DATE: ${currentDate}
+
+PROVIDED DETAILS:
+`;
+            // Add all form data
+            config.fields.forEach(field => {
+                if (formData[field.id]) {
+                    prompt += `- ${field.label}: ${formData[field.id]}\n`;
+                }
+            });
+
+            // Add template-specific format instructions
+            const formatInstructions = getFormatInstructions(templateType, config.title, currentDate, formData);
+            prompt += formatInstructions;
+
+            return prompt;
+        }
+
+        // Get format instructions based on template type
+        function getFormatInstructions(templateType, title, currentDate, formData) {
+            const formats = {
+                notice: `
+GENERATE A LEGAL NOTICE with proper formatting:
+- Header with title centered
+- Date and Reference Number
+- TO and FROM sections with full addresses
+- Subject line
+- Salutation (Sir/Madam)
+- Numbered paragraphs (1, 2, 3...) with complete legal statements
+- Legal provisions and consequences
+- Signature block for Advocate
+- Signature block for Sender/Client`,
+
+                petition: `
+GENERATE A COURT PETITION with proper formatting:
+
+IN THE HON'BLE HIGH COURT / SESSIONS COURT (use provided court name)
+
+WRIT PETITION / CIVIL PETITION / CRIMINAL PETITION No. ______ of ${new Date().getFullYear()}
+
+IN THE MATTER OF:
+[Petitioner Name] ................................. PETITIONER
+
+VERSUS
+
+[Respondent Name] ................................. RESPONDENT
+
+PETITION UNDER ARTICLE 226/227 OF THE CONSTITUTION OF INDIA
+(or appropriate provision)
+
+TO,
+THE HON'BLE CHIEF JUSTICE AND OTHER COMPANION JUDGES
+
+The humble petition of the Petitioner above named:
+
+MOST RESPECTFULLY SHOWETH:
+
+1. [Introduction - Who is the petitioner, occupation, address]
+
+2. [Facts of the case - detailed chronological facts]
+
+3. [Grievance - What wrong has been done]
+
+4. [Legal grounds - Articles, Sections violated]
+
+5. [Why this court has jurisdiction]
+
+6. [Previous remedies attempted, if any]
+
+7. [Urgency grounds if applicable]
+
+GROUNDS:
+A. [First legal ground with case law]
+B. [Second legal ground]
+C. [Third legal ground]
+
+PRAYER:
+In the light of facts and circumstances, it is most respectfully prayed that this Hon'ble Court may be pleased to:
+(a) [Primary relief sought]
+(b) [Secondary relief]
+(c) Pass any other order as this Hon'ble Court may deem fit and proper.
+
+AND FOR THIS ACT OF KINDNESS, THE PETITIONER SHALL EVER PRAY.
+
+PETITIONER
+Through Counsel
+
+Place: 
+Date: ${currentDate}`,
+
+                affidavit: `
+GENERATE AN AFFIDAVIT with proper formatting:
+
+AFFIDAVIT
+
+I, [Deponent Name], [Son/Daughter/Wife] of [Father's/Husband's Name], aged [Age], residing at [Full Address], do hereby solemnly affirm and state on oath as under:
+
+1. That I am the deponent herein and competent to swear this affidavit.
+
+2. That [purpose and main statement]
+
+3. That [supporting facts]
+
+4. That [additional statements as needed]
+
+5. That the statements made hereinabove are true and correct to the best of my knowledge and belief.
+
+VERIFICATION:
+I, [Deponent Name], the above-named deponent, do hereby verify that the contents of the above affidavit are true and correct to my knowledge, no part of it is false and nothing material has been concealed therefrom.
+
+Verified at [Place] on this [Date].
+
+DEPONENT
+
+BEFORE ME
+(NOTARY PUBLIC / OATH COMMISSIONER)`,
+
+                bail: `
+GENERATE A BAIL APPLICATION with proper formatting:
+
+IN THE COURT OF [Court Name]
+
+BAIL APPLICATION No. ______ of ${new Date().getFullYear()}
+
+IN THE MATTER OF:
+FIR No.: [FIR Number]
+Police Station: [PS Name]
+Under Sections: [Sections]
+
+[Applicant Name] ........................... APPLICANT/ACCUSED
+
+APPLICATION FOR [REGULAR/ANTICIPATORY] BAIL UNDER SECTION 437/438/439 Cr.P.C.
+
+MOST RESPECTFULLY SHOWETH:
+
+1. That the applicant is a law-abiding citizen and has been falsely implicated in the above case.
+
+2. [Brief facts of the case]
+
+3. [Grounds why bail should be granted]
+
+4. That the applicant is not a flight risk and will cooperate with the investigation.
+
+5. That the applicant has deep roots in society.
+
+6. That the applicant undertakes to abide by all conditions imposed by this Hon'ble Court.
+
+PRAYER:
+It is most respectfully prayed that this Hon'ble Court may be pleased to:
+(a) Grant [Regular/Anticipatory] bail to the applicant
+(b) Pass any other order as deemed fit
+
+APPLICANT
+Through Counsel
+
+Place:
+Date: ${currentDate}`,
+
+                contract: `
+GENERATE A CONTRACT/AGREEMENT with proper formatting:
+
+[CONTRACT TYPE] AGREEMENT
+
+This Agreement is made and executed on ${currentDate}
+
+BETWEEN
+
+[First Party Name], [Address] (hereinafter referred to as "First Party")
+
+AND
+
+[Second Party Name], [Address] (hereinafter referred to as "Second Party")
+
+WHEREAS [recitals - background and purpose]
+
+NOW THEREFORE, in consideration of mutual covenants, the parties agree as follows:
+
+1. DEFINITIONS
+   [Define key terms]
+
+2. SCOPE OF AGREEMENT
+   [Main obligations]
+
+3. TERM AND DURATION
+   [Duration details]
+
+4. CONSIDERATION/PAYMENT
+   [Payment terms]
+
+5. OBLIGATIONS OF FIRST PARTY
+   [List obligations]
+
+6. OBLIGATIONS OF SECOND PARTY
+   [List obligations]
+
+7. CONFIDENTIALITY
+   [Confidentiality clause]
+
+8. TERMINATION
+   [Termination conditions]
+
+9. DISPUTE RESOLUTION
+   [Arbitration/Court jurisdiction]
+
+10. GENERAL PROVISIONS
+    [Miscellaneous clauses]
+
+IN WITNESS WHEREOF, the parties have executed this Agreement on the date first written above.
+
+FIRST PARTY                    SECOND PARTY
+Signature: ____________        Signature: ____________
+Name:                         Name:
+Date:                         Date:
+
+WITNESSES:
+1.
+2.`,
+
+                reply: `
+GENERATE A WRITTEN STATEMENT/REPLY with proper formatting:
+
+IN THE COURT OF [Court Name]
+
+[Case Number]
+
+[Plaintiff Name] ........................... PLAINTIFF
+Versus
+[Defendant Name] ........................... DEFENDANT
+
+WRITTEN STATEMENT ON BEHALF OF THE DEFENDANT
+
+The defendant above named respectfully submits:
+
+PRELIMINARY OBJECTIONS:
+1. [Jurisdiction objection if any]
+2. [Limitation objection if any]
+3. [Other procedural objections]
+
+PARA-WISE REPLY:
+1. The contents of paragraph 1 of the plaint are [admitted/denied/not admitted].
+   [Explanation]
+
+2. [Continue for each paragraph]
+
+ADDITIONAL PLEAS:
+[Any additional defense]
+
+PRAYER:
+In view of the above, it is most respectfully prayed that this Hon'ble Court may be pleased to dismiss the suit with costs.
+
+DEFENDANT
+Through Counsel
+
+Place:
+Date: ${currentDate}`,
+
+                poa: `
+GENERATE A POWER OF ATTORNEY with proper formatting:
+
+POWER OF ATTORNEY
+
+KNOW ALL MEN BY THESE PRESENTS:
+
+I, [Principal Name], [Son/Daughter] of [Father's Name], aged [Age], residing at [Address] (hereinafter called the "PRINCIPAL")
+
+DO HEREBY NOMINATE, CONSTITUTE AND APPOINT
+
+[Agent Name], [Son/Daughter] of [Father's Name], aged [Age], residing at [Address] (hereinafter called the "ATTORNEY")
+
+as my true and lawful Attorney to do and execute the following acts, deeds and things on my behalf:
+
+1. [First power granted]
+2. [Second power granted]
+3. [Third power granted]
+[Continue as needed]
+
+AND I hereby agree to ratify and confirm all acts done by my said Attorney by virtue of this Power of Attorney.
+
+This Power of Attorney shall remain valid until revoked by me in writing.
+
+IN WITNESS WHEREOF, I have signed this Power of Attorney on ${currentDate}.
+
+PRINCIPAL
+Signature: ____________
+Name:
+
+WITNESSES:
+1. Name:
+   Signature:
+   Address:
+
+2. Name:
+   Signature:
+   Address:`,
+
+                complaint: `
+GENERATE A COMPLAINT with proper formatting:
+
+TO,
+[Authority - SHO/Forum Name]
+[Address]
+
+Subject: Complaint regarding [brief subject]
+
+Respected Sir/Madam,
+
+I, [Complainant Name], [Son/Daughter] of [Father's Name], aged [Age], residing at [Address], do hereby lodge this complaint against:
+
+ACCUSED/OPPOSITE PARTY:
+[Accused Name]
+[Accused Address]
+
+FACTS OF THE CASE:
+1. [First fact with date]
+2. [Second fact]
+3. [Third fact]
+[Continue chronologically]
+
+OFFENCE COMMITTED:
+[Description of the offence and applicable sections of law]
+
+EVIDENCE/DOCUMENTS:
+1. [List of evidence]
+2. [Documents attached]
+
+PRAYER:
+In view of the above facts and circumstances, I request your good office to:
+1. [First relief - e.g., Register FIR]
+2. [Second relief - e.g., Arrest the accused]
+3. [Third relief - e.g., Recover the amount]
+
+I shall be grateful if appropriate action is taken at the earliest.
+
+Thanking you,
+
+Yours faithfully,
+
+Complainant
+Name: [Name]
+Address: [Address]
+Phone: [Phone]
+Date: ${currentDate}
+Place: [Place]`
+            };
+
+            let baseFormat = formats[templateType] || formats.notice;
+
+            return `
+
+DOCUMENT FORMAT TO FOLLOW:
+${baseFormat}
+
+CRITICAL INSTRUCTIONS:
+1. Replace ALL placeholders like [Name], [Address], etc. with ACTUAL values from the provided details
+2. DO NOT leave any brackets [] or placeholder text
+3. Write complete, detailed paragraphs - not one-liners
+4. Reference relevant Indian laws, acts, sections, and case law
+5. Use formal legal language throughout
+6. Make the document print-ready and professional
+7. Output plain text only - no HTML tags, no markdown
+8. Maintain proper spacing between sections
+9. Each paragraph should be substantive and legally sound
+10. Include specific dates, amounts, and details from the provided information
+
+Generate the complete ${title || 'document'} now with all details filled in properly:`
+        }
+
+        // Improve document with AI
+        document.getElementById('improve-btn').addEventListener('click', async () => {
+            const currentContent = document.getElementById('document-body').innerText;
+            if (!currentContent || currentContent.length < 50) {
+                showToast('Please generate a document first.', 'error');
+                return;
+            }
+
+            const loadingOverlay = document.getElementById('loading-overlay');
+            loadingOverlay.classList.add('show');
+            document.getElementById('loading-text').textContent = 'Improving document...';
+
+            try {
+                const prompt = `You are a legal document expert. Improve and enhance the following legal document:
+
+CURRENT DOCUMENT:
+${currentContent}
+
+IMPROVEMENTS TO MAKE:
+1. Add any missing legal provisions or clauses
+2. Improve the legal language and terminology
+3. Add relevant Indian law references (Acts, Sections, Articles)
+4. Ensure proper legal format and structure
+5. Make the language more formal and professional
+6. Add any standard clauses that are typically included
+7. Ensure all necessary elements are present
+
+Output the improved document in plain text format (no HTML or markdown):`;
+
+                const response = await window.aiService.chat(prompt);
+
+                let cleanedResponse = response
+                    .replace(/<\/?p>/g, '')
+                    .replace(/<br\s*\/?>/g, '\n')
+                    .replace(/```html/gi, '')
+                    .replace(/```/g, '')
+                    .trim();
+
+                const paragraphs = cleanedResponse.split('\n\n').filter(p => p.trim());
+                const htmlContent = paragraphs.map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+
+                document.getElementById('document-body').innerHTML = htmlContent;
+                showToast('✅ Document improved!', 'success');
+
+            } catch (error) {
+                console.error('Improvement error:', error);
+                showToast('Error improving document: ' + error.message, 'error');
+            } finally {
+                loadingOverlay.classList.remove('show');
+            }
+        });
+
+        // Apply suggestion
+        async function applySuggestion(suggestion) {
+            const currentContent = document.getElementById('document-body').innerText;
+            if (!currentContent || currentContent.length < 50) {
+                showToast('Please generate a document first.', 'error');
+                return;
+            }
+
+            const loadingOverlay = document.getElementById('loading-overlay');
+            loadingOverlay.classList.add('show');
+            document.getElementById('loading-text').textContent = `Adding: ${suggestion}...`;
+
+            try {
+                const prompt = `You are a legal document expert. Modify the following legal document to: "${suggestion}"
+
+CURRENT DOCUMENT:
+${currentContent}
+
+Add the requested modification while keeping the rest of the document intact. Output the complete modified document in plain text format:`;
+
+                const response = await window.aiService.chat(prompt);
+
+                let cleanedResponse = response
+                    .replace(/<\/?p>/g, '')
+                    .replace(/<br\s*\/?>/g, '\n')
+                    .replace(/```html/gi, '')
+                    .replace(/```/g, '')
+                    .trim();
+
+                const paragraphs = cleanedResponse.split('\n\n').filter(p => p.trim());
+                const htmlContent = paragraphs.map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+
+                document.getElementById('document-body').innerHTML = htmlContent;
+                showToast(`✅ Added: ${suggestion}`, 'success');
+
+            } catch (error) {
+                console.error('Suggestion error:', error);
+                showToast('Error applying suggestion: ' + error.message, 'error');
+            } finally {
+                loadingOverlay.classList.remove('show');
+            }
+        }
+
+        // Format document (toolbar buttons)
+        function formatDoc(command) {
+            document.execCommand(command, false, null);
+        }
+
+        // Translation
+        document.getElementById('translate-btn').addEventListener('click', () => {
+            document.getElementById('translate-modal').classList.add('show');
+        });
+
+        function closeTranslateModal() {
+            document.getElementById('translate-modal').classList.remove('show');
+        }
+
+        async function translateDocument() {
+            const currentContent = document.getElementById('document-body').innerText;
+            if (!currentContent || currentContent.length < 50) {
+                showToast('Please generate a document first.', 'error');
+                closeTranslateModal();
+                return;
+            }
+
+            const targetLang = document.getElementById('target-language').value;
+            const langNames = {
+                hindi: 'Hindi',
+                marathi: 'Marathi',
+                tamil: 'Tamil',
+                telugu: 'Telugu',
+                bengali: 'Bengali',
+                gujarati: 'Gujarati',
+                kannada: 'Kannada',
+                punjabi: 'Punjabi'
+            };
+
+            closeTranslateModal();
+
+            const loadingOverlay = document.getElementById('loading-overlay');
+            loadingOverlay.classList.add('show');
+            document.getElementById('loading-text').textContent = `Translating to ${langNames[targetLang]}...`;
+
+            try {
+                const prompt = `Translate the following legal document to ${langNames[targetLang]}. Maintain the legal terminology and formal tone. Keep the document structure intact.
+
+DOCUMENT TO TRANSLATE:
+${currentContent}
+
+Provide the complete translated document in ${langNames[targetLang]}:`;
+
+                const response = await window.aiService.chat(prompt);
+
+                let cleanedResponse = response
+                    .replace(/<\/?p>/g, '')
+                    .replace(/<br\s*\/?>/g, '\n')
+                    .replace(/```/g, '')
+                    .trim();
+
+                const paragraphs = cleanedResponse.split('\n\n').filter(p => p.trim());
+                const htmlContent = paragraphs.map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+
+                document.getElementById('document-body').innerHTML = htmlContent;
+                showToast(`✅ Document translated to ${langNames[targetLang]}!`, 'success');
+
+            } catch (error) {
+                console.error('Translation error:', error);
+                showToast('Error translating document: ' + error.message, 'error');
+            } finally {
+                loadingOverlay.classList.remove('show');
+            }
+        }
+
+        // Copy document
+        document.getElementById('copy-btn').addEventListener('click', () => {
+            const content = document.getElementById('document-body').innerText;
+            navigator.clipboard.writeText(content).then(() => {
+                showToast('✅ Document copied to clipboard!', 'success');
+            }).catch(err => {
+                showToast('Failed to copy document', 'error');
+            });
+        });
+
+        // Print document
+        document.getElementById('print-btn').addEventListener('click', () => {
+            const title = document.getElementById('document-title').textContent;
+            const content = document.getElementById('document-body').innerHTML;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>${title}</title>
+                    <style>
+                        body { font-family: 'Times New Roman', serif; padding: 40px; line-height: 1.8; }
+                        h1 { text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; }
+                        p { margin-bottom: 16px; text-align: justify; }
+                    </style>
+                </head>
+                <body>
+                    <h1>${title}</h1>
+                    ${content}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        });
+
+        // Download document as PDF using jsPDF
+        document.getElementById('download-btn').addEventListener('click', async () => {
+            const title = document.getElementById('document-title').textContent;
+            const contentEl = document.getElementById('document-body');
+            const textContent = contentEl.innerText;
+
+            // Check if document has content
+            if (!textContent || textContent.includes('Select a template')) {
+                showToast('Please generate a document first.', 'error');
+                return;
+            }
+
+            showToast('📄 Generating PDF...', 'info');
+
+            try {
+                // Load jsPDF if not already loaded
+                if (!window.jspdf) {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                        script.onload = resolve;
+                        script.onerror = reject;
+                        document.head.appendChild(script);
+                    });
+                }
+
+                const JsPDF = window.jspdf.jsPDF;
+                const doc = new JsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 20;
+                const contentWidth = pageWidth - (margin * 2);
+                let y = margin;
+
+                // Colors
+                const navy = [15, 23, 42];
+                const gold = [196, 160, 82];
+                const black = [0, 0, 0];
+                const gray = [100, 100, 100];
+
+                // Header bar
+                doc.setFillColor(...navy);
+                doc.rect(0, 0, pageWidth, 25, 'F');
+
+                // Brand name
+                doc.setFont('times', 'bold');
+                doc.setFontSize(16);
+                doc.setTextColor(...gold);
+                doc.text('SAMBIDHAN AI', margin, 12);
+
+                doc.setFont('times', 'italic');
+                doc.setFontSize(9);
+                doc.text('Indian Legal Research Platform', margin, 18);
+
+                // Date
+                const currentDate = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                doc.setTextColor(255, 255, 255);
+                doc.text(currentDate, pageWidth - margin, 15, { align: 'right' });
+
+                y = 35;
+
+                // Document title
+                doc.setFont('times', 'bold');
+                doc.setFontSize(18);
+                doc.setTextColor(...black);
+                const titleLines = doc.splitTextToSize(title, contentWidth);
+                doc.text(titleLines, pageWidth / 2, y, { align: 'center' });
+                y += titleLines.length * 8 + 5;
+
+                // Divider line
+                doc.setDrawColor(...navy);
+                doc.setLineWidth(0.5);
+                doc.line(margin, y, pageWidth - margin, y);
+                y += 10;
+
+                // Document content
+                doc.setFont('times', 'normal');
+                doc.setFontSize(11);
+                doc.setTextColor(...black);
+
+                // Split content into lines that fit the page width
+                const lines = doc.splitTextToSize(textContent, contentWidth);
+
+                for (let i = 0; i < lines.length; i++) {
+                    // Check if we need a new page
+                    if (y > pageHeight - 25) {
+                        doc.addPage();
+                        y = margin;
+                    }
+
+                    doc.text(lines[i], margin, y);
+                    y += 6;
+                }
+
+                // Footer on all pages
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setDrawColor(200, 200, 200);
+                    doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+                    doc.setFontSize(8);
+                    doc.setFont('times', 'italic');
+                    doc.setTextColor(...gray);
+                    doc.text('Generated by Sambidhan AI - Legal Research Platform', margin, pageHeight - 10);
+                    doc.text(`Page ${i} of ${pageCount}`, pageWidth - margin, pageHeight - 10, { align: 'right' });
+                }
+
+                // Save the PDF
+                const filename = `${title.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(filename);
+                showToast('✅ PDF downloaded successfully!', 'success');
+
+            } catch (error) {
+                console.error('PDF generation error:', error);
+                showToast('Error generating PDF: ' + error.message, 'error');
+            }
+        });
+
+        // Close modal on overlay click
+        document.getElementById('translate-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'translate-modal') {
+                closeTranslateModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

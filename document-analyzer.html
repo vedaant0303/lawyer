@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Document Analyzer - Extract citations from your legal documents">
+    <title>Document Analyzer | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script>
+        // PDF.js worker setup
+        window.addEventListener('load', () => {
+            if (window.pdfjsLib) {
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+        });
+    </script>
+    <script src="config.js"></script>
+    <script src="services/ai-service.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+    <style>
+        .analyzer-page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .analyzer-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+        }
+
+        .analyzer-header {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .analyzer-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            color: white;
+            margin-bottom: var(--space-sm);
+        }
+
+        .analyzer-header p {
+            color: var(--gray-400);
+        }
+
+        .upload-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px dashed rgba(99, 102, 241, 0.3);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-4xl);
+            text-align: center;
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .upload-section:hover {
+            background: rgba(99, 102, 241, 0.05);
+            border-color: var(--primary-500);
+        }
+
+        .upload-section.dragover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary-500);
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+            border-radius: var(--radius-2xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-xl);
+        }
+
+        .upload-icon svg {
+            width: 40px;
+            height: 40px;
+            color: var(--primary-400);
+        }
+
+        .upload-section h2 {
+            font-size: 1.25rem;
+            color: white;
+            margin-bottom: var(--space-sm);
+        }
+
+        .upload-section p {
+            color: var(--gray-400);
+            margin-bottom: var(--space-lg);
+        }
+
+        .upload-formats {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .format-badge {
+            padding: var(--space-xs) var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            color: var(--gray-400);
+        }
+
+        .analysis-container {
+            display: none;
+            margin-top: var(--space-2xl);
+        }
+
+        .analysis-container.active {
+            display: block;
+        }
+
+        .file-preview {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .file-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(239, 68, 68, 0.15);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-icon svg {
+            width: 28px;
+            height: 28px;
+            color: #ef4444;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: white;
+            margin-bottom: var(--space-xs);
+        }
+
+        .file-meta {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        .analysis-progress {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-md);
+        }
+
+        .progress-header h3 {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: white;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--space-lg);
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        .progress-step.completed {
+            color: var(--success);
+        }
+
+        .progress-step.active {
+            color: var(--primary-400);
+        }
+
+        .progress-step svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .analysis-results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+        }
+
+        .result-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+        }
+
+        .result-section h3 {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 1rem;
+            color: white;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .result-section h3 svg {
+            width: 20px;
+            height: 20px;
+            color: var(--primary-400);
+        }
+
+        .result-section h3 .count {
+            margin-left: auto;
+            padding: 2px 8px;
+            background: var(--primary-500);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+        }
+
+        .citation-result {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border-radius: var(--radius-lg);
+            transition: background var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .citation-result:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .citation-badge {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--primary-400);
+        }
+
+        .citation-content {
+            flex: 1;
+        }
+
+        .citation-name {
+            font-weight: 500;
+            color: white;
+            margin-bottom: 2px;
+        }
+
+        .citation-ref {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+        }
+
+        .citation-status {
+            padding: 4px 8px;
+            border-radius: var(--radius-full);
+            font-size: 0.6875rem;
+            font-weight: 600;
+        }
+
+        .citation-status.valid {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .citation-status.overruled {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+        }
+
+        .statute-result {
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .statute-name {
+            color: var(--gray-300);
+            font-size: 0.9375rem;
+        }
+
+        .statute-sections {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+        }
+
+        .key-terms-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        .key-term {
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            color: var(--gray-300);
+        }
+
+        .summary-text {
+            color: var(--gray-300);
+            line-height: 1.7;
+        }
+
+        @media (max-width: 1024px) {
+            .analysis-results {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .analyzer-main {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="analyzer-page">
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <div class="logo-icon"><img src="assets/scales-icon.png" alt="Sambidhan AI" class="logo-image"></div>
+            <span class="logo-text">Sambidhan AI</span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">
+                <a href="dashboard.html" class="sidebar-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="sidebar-link">
+                    <i data-lucide="search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="ai-assistant.html" class="sidebar-link">
+                    <i data-lucide="bot"></i>
+                    <span>AI Assistant</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Tools</div>
+                <a href="document-analyzer.html" class="sidebar-link active">
+                    <i data-lucide="file-scan"></i>
+                    <span>Document Analyzer</span>
+                </a>
+                <a href="bare-acts.html" class="sidebar-link">
+                    <i data-lucide="book-open"></i>
+                    <span>Bare Acts</span>
+                </a>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="file-diff"></i>
+                    <span>Compare Sections</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">RS</div>
+                <div class="user-info">
+                    <div class="user-name">Rajesh Sharma</div>
+                    <div class="user-plan">82/100 analyses left</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="analyzer-main">
+        <div class="analyzer-header">
+            <h1>📄 Document Analyzer</h1>
+            <p>Upload legal documents to automatically extract citations, referenced statutes, and key legal terms.</p>
+        </div>
+
+        <div class="upload-section" id="upload-section">
+            <input type="file" id="file-input" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp"
+                style="display: none;">
+            <div class="upload-icon">
+                <i data-lucide="upload-cloud"></i>
+            </div>
+            <h2>Drop your legal document here</h2>
+            <p>or click to browse from your computer</p>
+            <button class="btn btn-primary">
+                <i data-lucide="file-plus"></i>
+                Select Document
+            </button>
+            <div class="upload-formats" style="margin-top: var(--space-xl);">
+                <span class="format-badge">PDF</span>
+                <span class="format-badge">DOCX</span>
+                <span class="format-badge">DOC</span>
+                <span class="format-badge">TXT</span>
+                <span class="format-badge">Images (OCR)</span>
+                <span class="format-badge">Max 25MB</span>
+            </div>
+        </div>
+
+        <div class="analysis-container" id="analysis-container">
+            <div class="file-preview">
+                <div class="file-icon">
+                    <i data-lucide="file-text"></i>
+                </div>
+                <div class="file-info">
+                    <div class="file-name" id="file-name">Contract_Agreement_2024.pdf</div>
+                    <div class="file-meta">2.4 MB • Uploaded just now</div>
+                </div>
+                <button class="btn btn-ghost" onclick="resetUpload()">
+                    <i data-lucide="x"></i>
+                    Remove
+                </button>
+            </div>
+
+            <div class="analysis-progress" id="progress-section">
+                <div class="progress-header">
+                    <h3>
+                        <i data-lucide="loader-2" class="spin"></i>
+                        Analyzing Document...
+                    </h3>
+                    <span id="progress-percent" style="color: var(--primary-400);">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-steps">
+                    <div class="progress-step" id="step-1">
+                        <i data-lucide="check-circle"></i>
+                        Extracting text
+                    </div>
+                    <div class="progress-step" id="step-2">
+                        <i data-lucide="circle"></i>
+                        Finding citations
+                    </div>
+                    <div class="progress-step" id="step-3">
+                        <i data-lucide="circle"></i>
+                        Identifying statutes
+                    </div>
+                    <div class="progress-step" id="step-4">
+                        <i data-lucide="circle"></i>
+                        Generating summary
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-results" id="analysis-results" style="display: none;">
+                <!-- Results will be injected here via JS -->
+                <div class="result-section" id="citations-section" style="display:none;">
+                    <h3>
+                        <i data-lucide="quote"></i>
+                        Case Citations
+                        <span class="count" id="citations-count">0</span>
+                    </h3>
+                    <div id="citations-list"></div>
+                </div>
+
+                <div class="result-section" id="statutes-section" style="display:none;">
+                    <h3>
+                        <i data-lucide="book-open"></i>
+                        Referenced Statutes
+                        <span class="count" id="statutes-count">0</span>
+                    </h3>
+                    <div id="statutes-list"></div>
+                </div>
+
+                <div class="result-section" id="terms-section" style="display:none;">
+                    <h3>
+                        <i data-lucide="tag"></i>
+                        Key Legal Terms
+                    </h3>
+                    <div class="key-terms-list" id="terms-list"></div>
+                </div>
+
+                <div class="result-section" id="summary-section" style="display:none;">
+                    <h3>
+                        <i data-lucide="sparkles"></i>
+                        AI Summary
+                    </h3>
+                    <div class="summary-text" id="ai-summary-text"></div>
+                    <div style="margin-top: var(--space-lg); display: flex; gap: var(--space-sm);">
+                        <button class="btn btn-primary" id="discuss-btn">
+                            <i data-lucide="bot"></i>
+                            Discuss with AI
+                        </button>
+                        <button class="btn btn-ghost" onclick="resetUpload()">
+                            <i data-lucide="refresh-cw"></i>
+                            Analyze Another
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Toast Helper
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        const uploadSection = document.getElementById('upload-section');
+        const fileInput = document.getElementById('file-input');
+        const analysisContainer = document.getElementById('analysis-container');
+        const progressSection = document.getElementById('progress-section');
+        const analysisResults = document.getElementById('analysis-results');
+
+        uploadSection.addEventListener('click', () => fileInput.click());
+
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFileUpload(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFileUpload(file);
+        });
+
+        function handleFileUpload(file) {
+            processFile(file);
+        }
+
+        async function extractTextFromPdf(file) {
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+                const maxPages = Math.min(pdf.numPages, 15); // Limit to 15 pages
+
+                for (let i = 1; i <= maxPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += `\n--- Page ${i} ---\n${pageText}`;
+                }
+                return fullText;
+            } catch (e) {
+                console.error('PDF Error:', e);
+                return null;
+            }
+        }
+
+        async function extractTextFromDocx(file) {
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+                return result.value;
+            } catch (e) {
+                console.error('DOCX Error:', e);
+                return null;
+            }
+        }
+
+        async function convertImageToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64String = reader.result.split(',')[1];
+                    resolve(base64String);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        let isImageFile = false;
+        let imageBase64 = null;
+        let imageMimeType = null;
+
+        async function processFile(file) {
+            document.getElementById('file-name').textContent = file.name;
+            uploadSection.style.display = 'none';
+            analysisContainer.classList.add('active');
+
+            // Reset image tracking
+            isImageFile = false;
+            imageBase64 = null;
+            imageMimeType = null;
+
+            // Animated Progress
+            const progressFill = document.getElementById('progress-fill');
+            const progressPercent = document.getElementById('progress-percent');
+
+            const updateStep = (index, status) => {
+                const stepEl = document.getElementById('step-' + (index + 1));
+                if (status === 'active') {
+                    stepEl.classList.add('active');
+                    stepEl.querySelector('svg').setAttribute('data-lucide', 'loader-2');
+                } else if (status === 'completed') {
+                    stepEl.classList.remove('active');
+                    stepEl.classList.add('completed');
+                    stepEl.querySelector('svg').setAttribute('data-lucide', 'check-circle');
+                }
+                lucide.createIcons();
+            };
+
+            // Start Text Extraction
+            updateStep(0, 'active');
+            progressFill.style.width = '20%';
+            progressPercent.textContent = '20%';
+
+            let documentText = '';
+            const fileName = file.name.toLowerCase();
+
+            // Check file type and extract accordingly
+            if (file.type === 'application/pdf' || fileName.endsWith('.pdf')) {
+                showToast('Extracting text from PDF...', 'info');
+                documentText = await extractTextFromPdf(file);
+            } else if (file.type === 'text/plain' || fileName.endsWith('.txt')) {
+                documentText = await file.text();
+            } else if (fileName.endsWith('.docx') || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+                showToast('Extracting text from DOCX...', 'info');
+                documentText = await extractTextFromDocx(file);
+            } else if (fileName.endsWith('.doc')) {
+                showToast('DOC format has limited support. Please use DOCX for best results.', 'info');
+                // Try reading as text
+                try {
+                    const text = await file.text();
+                    documentText = text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ').replace(/\s+/g, ' ').trim();
+                } catch (e) {
+                    documentText = null;
+                }
+            } else if (file.type.startsWith('image/')) {
+                // Handle image files - use Gemini Vision API
+                showToast('Processing image with AI Vision...', 'info');
+                isImageFile = true;
+                imageMimeType = file.type;
+                try {
+                    imageBase64 = await convertImageToBase64(file);
+                    documentText = '[IMAGE_FILE]'; // Placeholder to indicate we have an image
+                } catch (e) {
+                    console.error('Image processing error:', e);
+                    documentText = null;
+                }
+            } else {
+                // Fallback - try to read as text
+                updateStep(0, 'completed');
+                showToast('Attempting to read file as text...', 'info');
+                try {
+                    documentText = await file.text();
+                } catch (e) {
+                    documentText = null;
+                }
+            }
+
+            if (!documentText) {
+                showToast('Failed to extract text from document', 'error');
+                resetUpload();
+                return;
+            }
+
+            updateStep(0, 'completed');
+
+            // AI Analysis
+            updateStep(1, 'active');
+            updateStep(2, 'active');
+            updateStep(3, 'active');
+            progressFill.style.width = '50%';
+            progressPercent.textContent = 'Analyzing with AI...';
+
+            try {
+                if (typeof CONFIG === 'undefined' || !CONFIG.GEMINI_API_KEY) {
+                    throw new Error('Gemini API Key missing. Please configure your API key in config.js');
+                }
+
+                let response;
+
+                if (isImageFile && imageBase64) {
+                    // Use Gemini Vision API for image analysis
+                    showToast('🔍 Using AI Vision to analyze document image...', 'info');
+
+                    const imagePrompt = `Analyze this legal document image and extract key information. Return a VALID JSON object only (no markdown formatting like \`\`\`json). 
+
+Required JSON Structure:
+{
+   "citations": [
+       { "name": "Case Name", "ref": "Citation (e.g. AIR 1973 SC 1461)", "status": "Good Law/Overruled", "court": "SC/HC" }
+   ],
+   "statutes": [
+       { "name": "Act Name", "sections": "Section 1, 2, 3" }
+   ],
+   "key_terms": ["Legal Term 1", "Legal Term 2", "Legal Term 3"],
+   "summary": "Detailed summary of the document content (5-6 lines). Include document type, parties involved, key points, and legal implications."
+}
+
+Important: Only output the raw JSON object. No additional text or formatting.`;
+
+                    response = await window.aiService.chatWithImage(imagePrompt, imageBase64, imageMimeType);
+                } else {
+                    // Use regular text analysis for documents
+                    const textPrompt = `Analyze the following legal document and extract key information into a VALID JSON object. Do not include markdown formatting like \`\`\`json. Only output the raw JSON.
+            
+Required JSON Structure (and nothing else):
+{
+   "citations": [
+       { "name": "Case Name", "ref": "Citation (e.g. AIR 1973 SC 1461)", "status": "Good Law/Overruled", "court": "SC/HC" }
+   ],
+   "statutes": [
+       { "name": "Act Name", "sections": "Section 1, 2, 3" }
+   ],
+   "key_terms": ["Term 1", "Term 2", "Term 3"],
+   "summary": "Detailed summary of the document (5-6 lines). Include document type, purpose, key parties, main provisions, and legal implications."
+}
+
+Document Content (First 18000 chars):
+${documentText.substring(0, 18000)}`;
+
+                    response = await window.aiService.chat(textPrompt);
+                }
+
+                // Parse JSON from response
+                let jsonStr = response
+                    .replace(/```json/gi, '')
+                    .replace(/```/g, '')
+                    .replace(/<[^>]*>/g, '') // Remove any HTML tags
+                    .trim();
+
+                // Try to find JSON object in response
+                const jsonMatch = jsonStr.match(/\{[\s\S]*\}/);
+                if (jsonMatch) {
+                    jsonStr = jsonMatch[0];
+                }
+
+                let data;
+                try {
+                    data = JSON.parse(jsonStr);
+                } catch (e) {
+                    console.error("JSON Parse Error", e);
+                    console.log("Raw response:", response);
+                    showToast('AI response format error. Displaying summary instead.', 'info');
+                    // Extract any meaningful content
+                    const cleanResponse = response.replace(/<[^>]*>/g, '').trim();
+                    data = {
+                        summary: cleanResponse,
+                        citations: [],
+                        statutes: [],
+                        key_terms: []
+                    };
+                }
+
+                progressFill.style.width = '100%';
+                progressPercent.textContent = '100%';
+
+                ['step-1', 'step-2', 'step-3', 'step-4'].forEach((_, i) => updateStep(i, 'completed'));
+
+                showToast('✅ Document analysis complete!', 'success');
+                renderResults(data);
+
+                setTimeout(() => {
+                    progressSection.style.display = 'none';
+                    analysisResults.style.display = 'grid';
+                }, 500);
+
+            } catch (error) {
+                console.error("AI Error", error);
+                showToast('AI Analysis failed: ' + error.message, 'error');
+                resetUpload();
+            }
+        }
+
+        function renderResults(data) {
+            // Citations
+            const citContainer = document.getElementById('citations-list');
+            const citSection = document.getElementById('citations-section');
+            citContainer.innerHTML = '';
+
+            if (data.citations && data.citations.length > 0) {
+                citSection.style.display = 'block';
+                document.getElementById('citations-count').textContent = data.citations.length;
+                data.citations.forEach(cit => {
+                    const div = document.createElement('div');
+                    div.className = 'citation-result';
+                    div.innerHTML = `
+                        <div class="citation-badge">${cit.court || 'Ref'}</div>
+                        <div class="citation-content">
+                            <div class="citation-name">${cit.name}</div>
+                            <div class="citation-ref">${cit.ref || ''}</div>
+                        </div>
+                        <span class="citation-status ${cit.status?.toLowerCase().includes('overruled') ? 'overruled' : 'valid'}">${cit.status || 'Cited'}</span>
+                    `;
+                    citContainer.appendChild(div);
+                });
+            } else {
+                citSection.style.display = 'none';
+            }
+
+            // Statutes
+            const statContainer = document.getElementById('statutes-list');
+            const statSection = document.getElementById('statutes-section');
+            statContainer.innerHTML = '';
+            if (data.statutes && data.statutes.length > 0) {
+                statSection.style.display = 'block';
+                document.getElementById('statutes-count').textContent = data.statutes.length;
+                data.statutes.forEach(stat => {
+                    const div = document.createElement('div');
+                    div.className = 'statute-result';
+                    div.innerHTML = `
+                        <span class="statute-name">${stat.name}</span>
+                        <span class="statute-sections">${stat.sections}</span>
+                    `;
+                    statContainer.appendChild(div);
+                });
+            } else {
+                statSection.style.display = 'none';
+            }
+
+            // Terms
+            const termsContainer = document.getElementById('terms-list');
+            const termSection = document.getElementById('terms-section');
+            termsContainer.innerHTML = '';
+            if (data.key_terms && data.key_terms.length > 0) {
+                termSection.style.display = 'block';
+                data.key_terms.forEach(term => {
+                    const span = document.createElement('span');
+                    span.className = 'key-term';
+                    span.textContent = term;
+                    termsContainer.appendChild(span);
+                });
+            } else {
+                termSection.style.display = 'none';
+            }
+
+            // Summary
+            const sumSection = document.getElementById('summary-section');
+            const summaryEl = document.getElementById('ai-summary-text');
+            if (data.summary) {
+                sumSection.style.display = 'block';
+                // Clean and display the summary properly
+                let summaryText = data.summary;
+                // Remove any residual HTML/JSON artifacts
+                summaryText = summaryText
+                    .replace(/<br\s*\/?>/gi, '\n')
+                    .replace(/<[^>]*>/g, '')
+                    .replace(/\{[^}]*\}/g, '')
+                    .replace(/\[|\]/g, '')
+                    .trim();
+
+                // Store the summary for AI context
+                window.documentAnalysisSummary = summaryText;
+                window.documentAnalysisData = data;
+
+                summaryEl.innerHTML = `<p>${summaryText.replace(/\n/g, '</p><p>')}</p>`;
+            }
+
+            // Setup Discuss with AI button
+            const discussBtn = document.getElementById('discuss-btn');
+            if (discussBtn) {
+                discussBtn.onclick = function () {
+                    // Store document context in sessionStorage for AI assistant
+                    const context = {
+                        summary: data.summary || '',
+                        citations: data.citations || [],
+                        statutes: data.statutes || [],
+                        key_terms: data.key_terms || [],
+                        fileName: document.getElementById('file-name').textContent
+                    };
+                    sessionStorage.setItem('documentContext', JSON.stringify(context));
+
+                    showToast('Redirecting to AI Assistant...', 'info');
+
+                    // Redirect to AI assistant after a brief delay
+                    setTimeout(() => {
+                        window.location.href = 'ai-assistant.html?doc=' + encodeURIComponent(context.fileName);
+                    }, 500);
+                };
+                lucide.createIcons();
+            }
+        }
+
+        function resetUpload() {
+            uploadSection.style.display = 'block';
+            analysisContainer.classList.remove('active');
+            progressSection.style.display = 'block';
+            analysisResults.style.display = 'none';
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('progress-percent').textContent = '0%';
+
+            // Reset image tracking
+            isImageFile = false;
+            imageBase64 = null;
+            imageMimeType = null;
+
+            // Reset steps
+            ['step-1', 'step-2', 'step-3', 'step-4'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('completed', 'active');
+                el.querySelector('svg').setAttribute('data-lucide', 'circle');
+            });
+            lucide.createIcons();
+
+            // Reset file input
+            document.getElementById('file-input').value = '';
+        }
+
+        // Styles for Toast
+        const style = document.createElement('style');
+        style.textContent = `
+            .spin { animation: spin 1s linear infinite; }
+            @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+            
+            .toast {
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                background:white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transform: translateY(100px);
+                opacity: 0;
+                transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                z-index: 1000;
+                border: 1px solid #e2e8f0;
+            }
+            .toast.show { transform: translateY(0); opacity: 1; }
+            .toast.success i { color: #10b981; }
+            .toast.error i { color: #ef4444; }
+            .toast.info i { color: #3b82f6; }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>

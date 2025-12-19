@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Team Collaboration for Law Firms - Sambidhan AI">
+    <title>Team Workspace | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+    <style>
+        .team-page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .team-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .team-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            color: white;
+        }
+
+        .workspace-tabs {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xl);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: var(--space-md);
+        }
+
+        .workspace-tab {
+            padding: var(--space-sm) var(--space-lg);
+            background: transparent;
+            color: var(--gray-400);
+            font-weight: 500;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            transition: all var(--transition-base);
+            position: relative;
+        }
+
+        .workspace-tab:hover {
+            color: white;
+        }
+
+        .workspace-tab.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .workspace-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: var(--space-xl);
+        }
+
+        .workspace-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xl);
+        }
+
+        /* Projects Section */
+        .projects-section h2 {
+            font-size: 1rem;
+            color: white;
+            margin-bottom: var(--space-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .project-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .project-header {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .project-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .project-icon svg {
+            width: 22px;
+            height: 22px;
+            color: var(--primary-400);
+        }
+
+        .project-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 2px;
+        }
+
+        .project-client {
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+        }
+
+        .project-status {
+            margin-left: auto;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.6875rem;
+            font-weight: 600;
+        }
+
+        .project-status.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .project-status.review {
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--warning);
+        }
+
+        .project-status.draft {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-400);
+        }
+
+        .project-meta {
+            display: flex;
+            gap: var(--space-lg);
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            margin-bottom: var(--space-md);
+        }
+
+        .project-meta span {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .project-meta svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .project-members {
+            display: flex;
+            align-items: center;
+        }
+
+        .member-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: white;
+            border: 2px solid var(--gray-900);
+            margin-left: -8px;
+        }
+
+        .member-avatar:first-child {
+            margin-left: 0;
+        }
+
+        .member-avatar.more {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gray-400);
+        }
+
+        /* Shared Documents */
+        .documents-section h2 {
+            font-size: 1rem;
+            color: white;
+            margin-bottom: var(--space-lg);
+        }
+
+        .documents-list {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .document-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md) var(--space-lg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .document-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .document-item:last-child {
+            border-bottom: none;
+        }
+
+        .doc-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(239, 68, 68, 0.15);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .doc-icon svg {
+            width: 20px;
+            height: 20px;
+            color: #ef4444;
+        }
+
+        .doc-icon.docx {
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .doc-icon.docx svg {
+            color: #3b82f6;
+        }
+
+        .doc-info {
+            flex: 1;
+        }
+
+        .doc-name {
+            font-size: 0.9375rem;
+            color: white;
+            margin-bottom: 2px;
+        }
+
+        .doc-meta {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .doc-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .doc-action-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            transition: all var(--transition-fast);
+        }
+
+        .doc-action-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-400);
+        }
+
+        .doc-action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Team Sidebar */
+        .team-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .sidebar-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+        }
+
+        .sidebar-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .sidebar-card-title svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary-400);
+        }
+
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .team-member {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-sm);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .team-member:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .team-member-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            position: relative;
+        }
+
+        .team-member-avatar .status-dot {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid var(--gray-900);
+        }
+
+        .status-dot.online {
+            background: var(--success);
+        }
+
+        .status-dot.away {
+            background: var(--warning);
+        }
+
+        .status-dot.offline {
+            background: var(--gray-500);
+        }
+
+        .team-member-info {
+            flex: 1;
+        }
+
+        .team-member-name {
+            font-size: 0.875rem;
+            color: white;
+        }
+
+        .team-member-role {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .activity-item {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .activity-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            font-weight: 600;
+            color: var(--primary-400);
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-size: 0.8125rem;
+            color: var(--gray-300);
+            line-height: 1.5;
+        }
+
+        .activity-text strong {
+            color: white;
+        }
+
+        .activity-time {
+            font-size: 0.6875rem;
+            color: var(--gray-500);
+            margin-top: 2px;
+        }
+
+        @media (max-width: 1100px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .team-main {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="team-page">
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <div class="logo-icon-box">
+                <img src="assets/scales-icon.png" alt="Sambidhan">
+            </div>
+            <div class="logo-text-group">
+                <span class="logo-title">SAMBIDHAN</span>
+                <span class="logo-tagline">Indian Legal Research<br>Platform</span>
+            </div>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">
+                <a href="dashboard.html" class="sidebar-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="sidebar-link">
+                    <i data-lucide="search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="team.html" class="sidebar-link active">
+                    <i data-lucide="users"></i>
+                    <span>Team Workspace</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Tools</div>
+                <a href="ai-assistant.html" class="sidebar-link">
+                    <i data-lucide="bot"></i>
+                    <span>AI Assistant</span>
+                </a>
+                <a href="drafting.html" class="sidebar-link">
+                    <i data-lucide="pen-tool"></i>
+                    <span>Document Drafting</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">RS</div>
+                <div class="user-info">
+                    <div class="user-name">Rajesh Sharma</div>
+                    <div class="user-plan">Enterprise Admin</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="team-main">
+        <div class="team-header">
+            <h1>👥 Team Workspace</h1>
+            <button class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                New Project
+            </button>
+        </div>
+
+        <div class="workspace-tabs">
+            <button class="workspace-tab active">Projects</button>
+            <button class="workspace-tab">Shared Documents</button>
+            <button class="workspace-tab">Team</button>
+            <button class="workspace-tab">Settings</button>
+        </div>
+
+        <div class="workspace-grid">
+            <div class="workspace-content">
+                <!-- Projects Section -->
+                <div class="projects-section">
+                    <h2>
+                        Active Projects
+                        <span style="font-size: 0.8125rem; color: var(--gray-500); font-weight: normal;">6 total</span>
+                    </h2>
+                    <div class="projects-grid">
+                        <div class="project-card">
+                            <div class="project-header">
+                                <div class="project-icon"><i data-lucide="briefcase"></i></div>
+                                <div class="project-info">
+                                    <h3>TechCorp Merger</h3>
+                                    <span class="project-client">TechCorp India Pvt Ltd</span>
+                                </div>
+                                <span class="project-status active">Active</span>
+                            </div>
+                            <div class="project-meta">
+                                <span><i data-lucide="file-text"></i> 24 documents</span>
+                                <span><i data-lucide="calendar"></i> Due: Jan 15</span>
+                            </div>
+                            <div class="project-members">
+                                <div class="member-avatar">RS</div>
+                                <div class="member-avatar">PM</div>
+                                <div class="member-avatar">AK</div>
+                                <div class="member-avatar more">+2</div>
+                            </div>
+                        </div>
+
+                        <div class="project-card">
+                            <div class="project-header">
+                                <div class="project-icon"><i data-lucide="building"></i></div>
+                                <div class="project-info">
+                                    <h3>IPO Advisory</h3>
+                                    <span class="project-client">FinServ Holdings</span>
+                                </div>
+                                <span class="project-status review">Review</span>
+                            </div>
+                            <div class="project-meta">
+                                <span><i data-lucide="file-text"></i> 45 documents</span>
+                                <span><i data-lucide="calendar"></i> Due: Feb 1</span>
+                            </div>
+                            <div class="project-members">
+                                <div class="member-avatar">VK</div>
+                                <div class="member-avatar">NP</div>
+                                <div class="member-avatar more">+4</div>
+                            </div>
+                        </div>
+
+                        <div class="project-card">
+                            <div class="project-header">
+                                <div class="project-icon"><i data-lucide="shield"></i></div>
+                                <div class="project-info">
+                                    <h3>IP Litigation</h3>
+                                    <span class="project-client">PharmaCo Ltd</span>
+                                </div>
+                                <span class="project-status active">Active</span>
+                            </div>
+                            <div class="project-meta">
+                                <span><i data-lucide="file-text"></i> 18 documents</span>
+                                <span><i data-lucide="calendar"></i> Ongoing</span>
+                            </div>
+                            <div class="project-members">
+                                <div class="member-avatar">PM</div>
+                                <div class="member-avatar">SK</div>
+                            </div>
+                        </div>
+
+                        <div class="project-card">
+                            <div class="project-header">
+                                <div class="project-icon"><i data-lucide="handshake"></i></div>
+                                <div class="project-info">
+                                    <h3>JV Agreement</h3>
+                                    <span class="project-client">Global Ventures</span>
+                                </div>
+                                <span class="project-status draft">Draft</span>
+                            </div>
+                            <div class="project-meta">
+                                <span><i data-lucide="file-text"></i> 8 documents</span>
+                                <span><i data-lucide="calendar"></i> Due: Dec 30</span>
+                            </div>
+                            <div class="project-members">
+                                <div class="member-avatar">RS</div>
+                                <div class="member-avatar">AK</div>
+                                <div class="member-avatar more">+1</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shared Documents -->
+                <div class="documents-section">
+                    <h2>Recent Shared Documents</h2>
+                    <div class="documents-list">
+                        <div class="document-item">
+                            <div class="doc-icon"><i data-lucide="file-text"></i></div>
+                            <div class="doc-info">
+                                <div class="doc-name">TechCorp_SharePurchaseAgreement_v3.pdf</div>
+                                <div class="doc-meta">Shared by Priya Menon • 2 hours ago • 2.4 MB</div>
+                            </div>
+                            <div class="doc-actions">
+                                <button class="doc-action-btn"><i data-lucide="download"></i></button>
+                                <button class="doc-action-btn"><i data-lucide="share-2"></i></button>
+                            </div>
+                        </div>
+                        <div class="document-item">
+                            <div class="doc-icon docx"><i data-lucide="file-text"></i></div>
+                            <div class="doc-info">
+                                <div class="doc-name">IPO_DueDiligence_Checklist.docx</div>
+                                <div class="doc-meta">Shared by Vikram Khanna • Yesterday • 856 KB</div>
+                            </div>
+                            <div class="doc-actions">
+                                <button class="doc-action-btn"><i data-lucide="download"></i></button>
+                                <button class="doc-action-btn"><i data-lucide="share-2"></i></button>
+                            </div>
+                        </div>
+                        <div class="document-item">
+                            <div class="doc-icon"><i data-lucide="file-text"></i></div>
+                            <div class="doc-info">
+                                <div class="doc-name">PharmaCo_Patent_Analysis.pdf</div>
+                                <div class="doc-meta">Shared by You • 2 days ago • 1.8 MB</div>
+                            </div>
+                            <div class="doc-actions">
+                                <button class="doc-action-btn"><i data-lucide="download"></i></button>
+                                <button class="doc-action-btn"><i data-lucide="share-2"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Sidebar -->
+            <div class="team-sidebar">
+                <div class="sidebar-card">
+                    <h3 class="sidebar-card-title">
+                        <i data-lucide="users"></i>
+                        Team Members (8)
+                    </h3>
+                    <div class="team-list">
+                        <div class="team-member">
+                            <div class="team-member-avatar">
+                                RS
+                                <span class="status-dot online"></span>
+                            </div>
+                            <div class="team-member-info">
+                                <div class="team-member-name">Rajesh Sharma</div>
+                                <div class="team-member-role">Senior Partner</div>
+                            </div>
+                        </div>
+                        <div class="team-member">
+                            <div class="team-member-avatar">
+                                PM
+                                <span class="status-dot online"></span>
+                            </div>
+                            <div class="team-member-info">
+                                <div class="team-member-name">Priya Menon</div>
+                                <div class="team-member-role">Partner</div>
+                            </div>
+                        </div>
+                        <div class="team-member">
+                            <div class="team-member-avatar">
+                                VK
+                                <span class="status-dot away"></span>
+                            </div>
+                            <div class="team-member-info">
+                                <div class="team-member-name">Vikram Khanna</div>
+                                <div class="team-member-role">Associate</div>
+                            </div>
+                        </div>
+                        <div class="team-member">
+                            <div class="team-member-avatar">
+                                AK
+                                <span class="status-dot online"></span>
+                            </div>
+                            <div class="team-member-info">
+                                <div class="team-member-name">Anita Kumar</div>
+                                <div class="team-member-role">Associate</div>
+                            </div>
+                        </div>
+                        <div class="team-member">
+                            <div class="team-member-avatar">
+                                NP
+                                <span class="status-dot offline"></span>
+                            </div>
+                            <div class="team-member-info">
+                                <div class="team-member-name">Nikhil Patel</div>
+                                <div class="team-member-role">Junior Associate</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost btn-block" style="margin-top: var(--space-md);">
+                        <i data-lucide="user-plus"></i>
+                        Invite Member
+                    </button>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3 class="sidebar-card-title">
+                        <i data-lucide="activity"></i>
+                        Recent Activity
+                    </h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-avatar">PM</div>
+                            <div class="activity-content">
+                                <div class="activity-text"><strong>Priya</strong> shared a document in <strong>TechCorp
+                                        Merger</strong></div>
+                                <div class="activity-time">2 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-avatar">VK</div>
+                            <div class="activity-content">
+                                <div class="activity-text"><strong>Vikram</strong> commented on
+                                    <strong>IPO_DueDiligence</strong>
+                                </div>
+                                <div class="activity-time">5 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-avatar">AK</div>
+                            <div class="activity-content">
+                                <div class="activity-text"><strong>Anita</strong> completed research task</div>
+                                <div class="activity-time">Yesterday</div>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-avatar">RS</div>
+                            <div class="activity-content">
+                                <div class="activity-text"><strong>You</strong> created <strong>JV Agreement</strong>
+                                    project</div>
+                                <div class="activity-time">2 days ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        document.querySelectorAll('.workspace-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.workspace-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Details - Sambidhan AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="services/ai-service.js"></script>
+    <script src="services/database-service.js"></script>
+    <script src="services/legal-data-service.js"></script>
+    <style>
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="assets/logo-data.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --border-color: #334155;
+            --primary: #6366f1;
+            --primary-light: rgba(99, 102, 241, 0.15);
+            --accent: #fbbf24;
+            --success: #10B981;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 1rem 0;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .back-link svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .case-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.5rem;
+            padding-bottom: 2rem;
+        }
+
+        .case-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .case-title {
+            font-size: 1.375rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .case-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .case-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .case-meta-item svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .citation {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .case-tag {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.375rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-primary);
+            border-color: var(--primary);
+        }
+
+        .action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .action-btn.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .action-btn.primary:hover {
+            background: #4338ca;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            border-bottom: none;
+            overflow: hidden;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .case-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+            padding: 1.5rem;
+            min-height: 400px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        .section-text {
+            font-size: 0.9375rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            text-align: justify;
+            margin-bottom: 1rem;
+        }
+
+        .bullet-list {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .bullet-list li {
+            position: relative;
+            padding-left: 1.25rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .bullet-list li::before {
+            content: "•";
+            color: var(--primary);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Timeline Styles */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--primary-light));
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 6px;
+            width: 14px;
+            height: 14px;
+            background: var(--bg-card);
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .timeline-item:first-child::before {
+            background: var(--primary);
+        }
+
+        .timeline-date {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-event {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .info-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.125rem;
+        }
+
+        .info-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .judge-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .judge-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--bg-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .judge-icon svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .judge-name {
+            font-size: 0.875rem;
+            color: var(--text-primary);
+        }
+
+        .headnote-item {
+            font-size: 0.875rem;
+            line-height: 1.5;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            padding-left: 0.75rem;
+            border-left: 2px solid var(--primary);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 0.75rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: white;
+            padding: 0.875rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        @media (max-width: 900px) {
+            .case-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="search.html" class="back-link">
+            <i data-lucide="arrow-left"></i>
+            Back to Search
+        </a>
+
+        <div class="case-layout">
+            <div class="main-content">
+                <div class="case-header">
+                    <h1 class="case-title" id="case-title">Loading...</h1>
+                    <div class="case-meta">
+                        <span class="citation" id="case-citation"></span>
+                        <span class="case-meta-item">
+                            <i data-lucide="building-2"></i>
+                            <span id="case-court">Supreme Court of India</span>
+                        </span>
+                        <span class="case-meta-item">
+                            <i data-lucide="calendar"></i>
+                            <span id="case-date"></span>
+                        </span>
+                    </div>
+                    <span class="case-tag" id="case-category">Constitutional Law</span>
+
+                    <div class="action-buttons">
+                        <button class="action-btn" id="btn-download">
+                            <i data-lucide="download"></i> Download PDF
+                        </button>
+                        <button class="action-btn" id="btn-bookmark">
+                            <i data-lucide="bookmark"></i> Bookmark
+                        </button>
+                        <button class="action-btn" id="btn-share">
+                            <i data-lucide="share-2"></i> Share
+                        </button>
+                        <button class="action-btn" id="btn-audio">
+                            <i data-lucide="volume-2"></i> Audio
+                        </button>
+                        <button class="action-btn primary" id="btn-ai-summary">
+                            <i data-lucide="sparkles"></i> AI Summary
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" data-tab="judgment">Full Judgment</button>
+                    <button class="tab" data-tab="ai-summary">AI Summary</button>
+                    <button class="tab" data-tab="citations">Citations</button>
+                    <button class="tab" data-tab="timeline">Timeline</button>
+                </div>
+
+                <div class="case-content">
+                    <div class="tab-content active" id="tab-judgment">
+                        <h3 class="section-title">Facts of the Case</h3>
+                        <p class="section-text" id="case-facts"></p>
+
+                        <h3 class="section-title">Judgment</h3>
+                        <p class="section-text" id="case-judgment"></p>
+                    </div>
+
+                    <div class="tab-content" id="tab-ai-summary">
+                        <div class="loading" id="ai-loading">
+                            <div class="spinner"></div>
+                            <p>Generating comprehensive AI Summary...</p>
+                        </div>
+                        <div id="ai-summary-content" style="display: none;"></div>
+                    </div>
+
+                    <div class="tab-content" id="tab-citations">
+                        <h3 class="section-title">Cases Cited in this Judgment</h3>
+                        <ul class="bullet-list" id="cases-cited"></ul>
+
+                        <h3 class="section-title">Cases that Cited this Judgment</h3>
+                        <ul class="bullet-list" id="cited-by"></ul>
+                    </div>
+
+                    <div class="tab-content" id="tab-timeline">
+                        <h3 class="section-title">Case Timeline</h3>
+                        <div id="timeline-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">Case Information</h3>
+                    <div class="info-item">
+                        <div class="info-icon"><i data-lucide="users"></i></div>
+                        <div class="info-content">
+                            <div class="info-label">Bench</div>
+                            <div class="info-value" id="info-bench">Division Bench</div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i data-lucide="calendar"></i></div>
+                        <div class="info-content">
+                            <div class="info-label">Decided On</div>
+                            <div class="info-value" id="info-date"></div>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i data-lucide="book-open"></i></div>
+                        <div class="info-content">
+                            <div class="info-label">Cited By</div>
+                            <div class="info-value" id="info-cited"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">Judges</h3>
+                    <div id="judges-list"></div>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">Headnotes</h3>
+                    <div id="headnotes-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Case database with detailed info
+        const caseDatabase = {
+            'Vishaka and Others vs State of Rajasthan and Others': {
+                facts: `The case arose from a Public Interest Litigation (PIL) filed by several social activists and NGOs working for women's rights in India. The petitioners highlighted the brutal gang rape of a social worker named Bhanwari Devi in Rajasthan while she was performing her duties of preventing child marriage. This incident brought to focus the complete absence of any express provision in Indian law for protection of working women from sexual harassment at workplace. The petitioners approached the Supreme Court seeking enforcement of fundamental rights of working women under Articles 14, 15, 19, and 21 of the Constitution. The case raised fundamental questions about gender equality, workplace safety, and the State's obligation to protect women's dignity.`,
+                judgment: `The Supreme Court, in a landmark decision, held that sexual harassment at workplace violates fundamental rights of gender equality and the right to life and liberty under Articles 14, 15, 19(1)(g), and 21 of the Constitution. In the absence of any domestic law on the subject, the Court exercised its power under Article 32 and laid down comprehensive guidelines known as the "Vishaka Guidelines" for prevention and redressal of sexual harassment complaints. The Court held that these guidelines would be binding and have the force of law until appropriate legislation is enacted. The Court also directed that all employers must establish Internal Complaints Committees and follow proper procedures for addressing complaints. This judgment became the foundation for the Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013.`,
+                casesCited: ['Air India v. Nergesh Meerza (1981)', 'Apparel Export Promotion Council v. A.K. Chopra (1999)', 'C.B. Muthamma v. Union of India (1979)', 'Bandhua Mukti Morcha v. Union of India (1984)'],
+                citedByList: ['Medha Kotwal Lele v. Union of India (2013)', 'Apparel Export Promotion Council v. A.K. Chopra (1999)', 'State of Punjab v. Gurmit Singh (1996)', 'Chairman, Railway Board v. Chandrima Das (2000)', 'Delhi Domestic Working Women Forum v. Union of India (1995)'],
+                timeline: [
+                    { date: 'September 1992', event: 'Bhanwari Devi gang-raped while preventing child marriage' },
+                    { date: 'October 1992', event: 'Trial court acquits the accused' },
+                    { date: '1997', event: 'PIL filed in Supreme Court' },
+                    { date: 'August 13, 1997', event: 'Supreme Court delivers landmark Vishaka judgment' },
+                    { date: '2013', event: 'Sexual Harassment Act enacted based on Vishaka Guidelines' }
+                ]
+            },
+            'Kesavananda Bharati vs State of Kerala': {
+                facts: `His Holiness Kesavananda Bharati Sripadagalvaru, the head of the Edneer Mutt in Kerala, challenged the Kerala Land Reforms Act, 1963 and its amendments which sought to impose restrictions on the management of property held by the Mutt. The petitioner argued that these amendments violated his fundamental rights under Articles 25, 26, 14, 19(1)(f), and 31 of the Constitution. The case raised the fundamental question of whether Parliament's power to amend the Constitution under Article 368 is unlimited, or whether there are implied limitations on this power. A 13-judge Constitution Bench was assembled to hear this case, the largest ever in Indian judicial history. The hearing lasted for 68 working days, making it one of the longest in Supreme Court history.`,
+                judgment: `By a majority of 7:6, the Supreme Court propounded the "Basic Structure Doctrine" which became the cornerstone of Indian constitutional jurisprudence. The Court held that while Parliament has wide powers to amend the Constitution under Article 368, it cannot alter the "basic structure" or "essential features" of the Constitution. The majority identified several features as part of the basic structure including: supremacy of the Constitution, republican and democratic form of government, secular character, separation of powers, and federal character. The Court overruled its earlier decision in Golaknath v. State of Punjab to the extent that it held Parliament could not amend fundamental rights. However, the Court also upheld that Parliament can amend any provision of the Constitution, including fundamental rights, so long as the basic structure is not damaged.`,
+                casesCited: ['Golaknath v. State of Punjab (1967)', 'Shankari Prasad v. Union of India (1951)', 'Sajjan Singh v. State of Rajasthan (1965)', 'I.C. Golaknath v. State of Punjab (1967)'],
+                citedByList: ['Minerva Mills v. Union of India (1980)', 'Waman Rao v. Union of India (1981)', 'S.R. Bommai v. Union of India (1994)', 'I.R. Coelho v. State of Tamil Nadu (2007)', 'Supreme Court Advocates-on-Record Association v. Union of India (2015)'],
+                timeline: [
+                    { date: '1969', event: 'Kerala Land Reforms Act challenged' },
+                    { date: 'October 1972', event: 'Hearings begin before 13-judge bench' },
+                    { date: 'February 1973', event: 'Arguments conclude after 68 days' },
+                    { date: 'April 24, 1973', event: 'Judgment delivered establishing Basic Structure Doctrine' },
+                    { date: 'April 25, 1973', event: 'Chief Justice Sikri superseded; 3 judges resign' }
+                ]
+            },
+            'Maneka Gandhi vs Union of India': {
+                facts: `Maneka Gandhi, a journalist and the daughter-in-law of former Prime Minister Indira Gandhi, was issued a passport in 1976. On June 4, 1977, the Regional Passport Officer wrote to her demanding that she surrender her passport within 7 days "in public interest" under Section 10(3)(c) of the Passports Act, 1967. No reasons were given for this order. The petitioner challenged this order arguing that it violated her fundamental rights under Articles 14, 19, and 21 of the Constitution. She contended that the right to travel abroad is part of personal liberty under Article 21, and that the impugned order was arbitrary and violated the principles of natural justice. The case raised crucial questions about the scope and interpretation of Article 21.`,
+                judgment: `The seven-judge Constitution Bench delivered a unanimous landmark judgment that fundamentally transformed the interpretation of Article 21 and expanded its scope dramatically. The Court held that the right to travel abroad is part of "personal liberty" under Article 21 and cannot be curtailed except according to procedure established by law. More importantly, the Court held that any procedure that deprives a person of life or personal liberty must be "right, just and fair" and not arbitrary, fanciful or oppressive. This introduced the concept of substantive due process into Indian constitutional law. The Court also held that Articles 14, 19, and 21 are not mutually exclusive but are interconnected - a law affecting personal liberty must satisfy all three articles. Justice P.N. Bhagwati's famous observation that Articles 14, 19 and 21 form a "golden triangle" became a foundational principle.`,
+                casesCited: ['A.K. Gopalan v. State of Madras (1950)', 'Satwant Singh v. Passport Officer (1967)', 'Kharak Singh v. State of U.P. (1963)', 'R.C. Cooper v. Union of India (1970)'],
+                citedByList: ['Francis Coralie Mullin v. Administrator, Union Territory of Delhi (1981)', 'Olga Tellis v. Bombay Municipal Corporation (1985)', 'Unni Krishnan v. State of Andhra Pradesh (1993)', 'Vishaka v. State of Rajasthan (1997)', 'K.S. Puttaswamy v. Union of India (2017)'],
+                timeline: [
+                    { date: '1976', event: 'Passport issued to Maneka Gandhi' },
+                    { date: 'June 1977', event: 'Passport impounded without reasons' },
+                    { date: '1977', event: 'Writ petition filed in Supreme Court' },
+                    { date: 'January 25, 1978', event: 'Supreme Court delivers landmark judgment' },
+                    { date: 'Post-1978', event: 'Judgment becomes foundation for expansion of Article 21' }
+                ]
+            }
+        };
+
+        // Get case data from localStorage
+        let caseData = null;
+        try {
+            caseData = JSON.parse(localStorage.getItem('selectedCase'));
+        } catch (e) { }
+
+        if (!caseData) {
+            caseData = {
+                title: 'Vishaka and Others vs State of Rajasthan and Others',
+                citation: 'AIR 1997 SC 3011',
+                court: 'Supreme Court of India',
+                date: '1997-08-13',
+                category: 'Constitutional Law',
+                summary: 'Landmark judgment establishing guidelines for prevention of sexual harassment at workplace.',
+                judges: ['Justice J.S. Verma', 'Justice Sujata V. Manohar', 'Justice B.N. Kirpal'],
+                citedBy: 342,
+                headnotes: ['Constitution of India - Article 14, 15, 19(1)(g), 21', 'Sexual harassment at workplace', 'CEDAW Convention']
+            };
+        }
+
+        // Check if we have a real URL to fetch full text
+        const fetchRealContent = async () => {
+            if (caseData.url && caseData.url.includes('indiankanoon.org')) {
+                document.getElementById('case-judgment').innerHTML = '<div class="loading-spinner">Fetching original judgment from Indian Kanoon...</div>';
+                try {
+                    const realCase = await window.legalDataService.fetchFullCase(caseData.url);
+                    if (realCase && realCase.fullText) {
+                        document.getElementById('case-judgment').innerHTML = `<div class="real-judgment-pre"> ${realCase.fullText} </div>`;
+                        // Update summary if it was just a snippet
+                        if (caseData.summary && caseData.summary.endsWith('...')) {
+                            // Leave it for AI summarize button
+                        }
+                    } else {
+                        document.getElementById('case-judgment').textContent = 'Full judgment text could not be retrieved from the source.';
+                    }
+                } catch (e) {
+                    console.error('Fetch error:', e);
+                    document.getElementById('case-judgment').textContent = 'Error connecting to real-time source.';
+                }
+            }
+        };
+        fetchRealContent();
+
+        // Get detailed case data
+        const detailedCase = caseDatabase[caseData.title] || null;
+
+        // Enrich caseData with database values for known cases
+        if (detailedCase) {
+            // Fill in any missing values from the detailed database
+            if (!caseData.court) caseData.court = 'Supreme Court of India';
+            if (!caseData.category) caseData.category = 'Constitutional Law';
+            if (!caseData.date) {
+                // Set dates for known cases
+                if (caseData.title.includes('Vishaka')) caseData.date = '1997-08-13';
+                if (caseData.title.includes('Kesavananda')) caseData.date = '1973-04-24';
+                if (caseData.title.includes('Maneka Gandhi')) caseData.date = '1978-01-25';
+            }
+            if (!caseData.judges || caseData.judges.length === 0) {
+                if (caseData.title.includes('Vishaka')) caseData.judges = ['Justice J.S. Verma', 'Justice Sujata V. Manohar', 'Justice B.N. Kirpal'];
+                if (caseData.title.includes('Kesavananda')) caseData.judges = ['Chief Justice S.M. Sikri', 'Justice J.M. Shelat', 'Justice K.S. Hegde', 'Justice A.N. Grover'];
+                if (caseData.title.includes('Maneka Gandhi')) caseData.judges = ['Justice M.H. Beg CJ', 'Justice Y.V. Chandrachud', 'Justice P.N. Bhagwati'];
+            }
+        }
+
+        // Populate header
+        document.getElementById('case-title').textContent = caseData.title;
+        document.getElementById('case-citation').textContent = caseData.citation || '';
+        document.getElementById('case-court').textContent = caseData.court || 'Supreme Court of India';
+        document.getElementById('case-category').textContent = caseData.category || 'Constitutional Law';
+
+        if (caseData.date) {
+            const date = new Date(caseData.date);
+            const dateStr = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('case-date').textContent = dateStr;
+            document.getElementById('info-date').textContent = dateStr;
+        }
+
+        document.getElementById('info-cited').textContent = (caseData.citedBy || 342) + ' cases';
+
+        // Populate judges
+        const judges = caseData.judges || ['Justice J.S. Verma', 'Justice Sujata V. Manohar', 'Justice B.N. Kirpal'];
+        document.getElementById('judges-list').innerHTML = judges.map(j => `
+            <div class="judge-item">
+                <div class="judge-icon"><i data-lucide="user"></i></div>
+                <span class="judge-name">${j}</span>
+            </div>
+        `).join('');
+
+        // Populate headnotes
+        const headnotes = caseData.headnotes || ['Constitutional Law'];
+        document.getElementById('headnotes-list').innerHTML = headnotes.map((h, i) =>
+            `<div class="headnote-item">${i + 1}. ${h}</div>`
+        ).join('');
+
+        // Populate Facts and Judgment
+        if (detailedCase) {
+            document.getElementById('case-facts').textContent = detailedCase.facts;
+            document.getElementById('case-judgment').textContent = detailedCase.judgment;
+
+            // Populate Citations
+            document.getElementById('cases-cited').innerHTML = detailedCase.casesCited.map(c =>
+                `<li>${c}</li>`
+            ).join('');
+            document.getElementById('cited-by').innerHTML = detailedCase.citedByList.map(c =>
+                `<li>${c}</li>`
+            ).join('');
+
+            // Populate Timeline
+            document.getElementById('timeline-content').innerHTML = `
+                <div class="timeline">
+                    ${detailedCase.timeline.map(t => `
+                        <div class="timeline-item">
+                            <div class="timeline-date">${t.date}</div>
+                            <div class="timeline-event">${t.event}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            document.getElementById('case-facts').textContent = caseData.summary || 'Case facts not available.';
+            document.getElementById('case-judgment').textContent = 'Full judgment details not available for this case.';
+            document.getElementById('cases-cited').innerHTML = '<li>Citation data not available</li>';
+            document.getElementById('cited-by').innerHTML = '<li>Citation data not available</li>';
+            document.getElementById('timeline-content').innerHTML = '<p class="section-text">Timeline data not available for this case.</p>';
+        }
+
+        lucide.createIcons();
+
+        // Save to recently viewed
+        if (window.dbService) {
+            dbService.saveRecentlyViewed({
+                title: caseData.title,
+                citation: caseData.citation,
+                type: 'judgment'
+            });
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+                if (tab.dataset.tab === 'ai-summary') generateAISummary();
+            });
+        });
+
+        // AI Summary Generation
+        async function generateAISummary() {
+            const loading = document.getElementById('ai-loading');
+            const content = document.getElementById('ai-summary-content');
+
+            loading.style.display = 'block';
+            content.style.display = 'none';
+
+            if (!CONFIG.isGeminiConfigured()) {
+                // Show fallback content
+                content.innerHTML = `
+                    <h3 class="section-title">Case Overview</h3>
+                    <p class="section-text">${caseData.summary || 'Summary not available.'}</p>
+                    ${detailedCase ? `
+                        <h3 class="section-title">Key Facts</h3>
+                        <p class="section-text">${detailedCase.facts}</p>
+                        <h3 class="section-title">Judgment Summary</h3>
+                        <p class="section-text">${detailedCase.judgment}</p>
+                    ` : ''}
+                    <p class="section-text" style="color: var(--accent); margin-top: 1rem;">
+                        <em>Configure Gemini API key in config.js for AI-generated summaries.</em>
+                    </p>
+                `;
+                loading.style.display = 'none';
+                content.style.display = 'block';
+                return;
+            }
+
+            try {
+                const prompt = `You are a senior legal expert. Generate a detailed case summary for this Indian legal case.
+
+CASE: ${caseData.title}
+CITATION: ${caseData.citation}
+COURT: ${caseData.court}
+BRIEF: ${caseData.summary}
+
+Write a comprehensive summary with these sections:
+
+BACKGROUND AND FACTS:
+Explain the complete background, parties involved, and circumstances (4-5 sentences).
+
+KEY LEGAL ISSUES:
+- Issue 1
+- Issue 2
+- Issue 3
+
+ARGUMENTS:
+Summarize key arguments from both sides (3-4 sentences).
+
+COURT'S DECISION:
+Explain the court's judgment and reasoning (4-5 sentences).
+
+LEGAL PRINCIPLES:
+- Principle 1
+- Principle 2
+- Principle 3
+
+SIGNIFICANCE:
+Why this case is important for Indian law (2-3 sentences).`;
+
+                console.log('Calling Gemini API...');
+                const apiUrl = `${CONFIG.GEMINI_API_URL}/${CONFIG.GEMINI_MODEL}:generateContent?key=${CONFIG.GEMINI_API_KEY}`;
+                console.log('API URL:', apiUrl);
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            maxOutputTokens: 2000,
+                            temperature: 0.3
+                        }
+                    })
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Gemini Response:', data);
+
+                if (data.error) {
+                    console.error('API Error:', data.error);
+                    throw new Error(data.error.message || 'API Error');
+                }
+
+                if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                    let text = data.candidates[0].content.parts[0].text;
+                    console.log('Generated text length:', text.length);
+
+                    // Convert markdown to HTML
+                    let html = text
+                        .replace(/\*\*(.*?)\*\*/g, '<h3 class="section-title">$1</h3>')
+                        .replace(/^#+\s*(.+)$/gm, '<h3 class="section-title">$1</h3>')
+                        .replace(/^([A-Z][A-Z\s]+):$/gm, '<h3 class="section-title">$1</h3>')
+                        .replace(/^- (.+)$/gm, '<li>$1</li>')
+                        .replace(/(<li>[\s\S]*?<\/li>)+/g, '<ul class="bullet-list">$&</ul>')
+                        .split('\n')
+                        .filter(l => l.trim())
+                        .map(l => l.startsWith('<') ? l : `<p class="section-text">${l}</p>`)
+                        .join('');
+
+                    content.innerHTML = html;
+                } else {
+                    throw new Error('No content in response');
+                }
+            } catch (error) {
+                console.error('AI Error:', error);
+
+                // Show detailed fallback content
+                content.innerHTML = `
+                    <h3 class="section-title">Case Overview</h3>
+                    <p class="section-text">${caseData.summary || 'Summary not available.'}</p>
+                    
+                    ${detailedCase ? `
+                        <h3 class="section-title">Background and Facts</h3>
+                        <p class="section-text">${detailedCase.facts}</p>
+                        
+                        <h3 class="section-title">Court's Decision</h3>
+                        <p class="section-text">${detailedCase.judgment}</p>
+                        
+                        <h3 class="section-title">Cases Cited</h3>
+                        <ul class="bullet-list">
+                            ${detailedCase.casesCited.map(c => `<li>${c}</li>`).join('')}
+                        </ul>
+                        
+                        <h3 class="section-title">Significance</h3>
+                        <p class="section-text">This landmark judgment has been cited by ${caseData.citedBy || 'numerous'} subsequent cases and continues to shape Indian jurisprudence in the area of ${caseData.category || 'constitutional law'}.</p>
+                    ` : ''}
+                `;
+            }
+
+            loading.style.display = 'none';
+            content.style.display = 'block';
+        }
+
+        // Button handlers
+        async function checkBookmarkStatus() {
+            const bookmarks = await dbService.getBookmarks();
+            const isBookmarked = bookmarks.some(b => b.title === caseData.title);
+
+            const btn = document.getElementById('btn-bookmark');
+            if (isBookmarked) {
+                btn.innerHTML = '<i data-lucide="bookmark-check"></i> Bookmarked';
+                btn.style.background = 'var(--primary-light)';
+            } else {
+                btn.innerHTML = '<i data-lucide="bookmark"></i> Bookmark';
+                btn.style.background = '';
+            }
+            lucide.createIcons();
+            return isBookmarked;
+        }
+
+        document.getElementById('btn-bookmark').onclick = async () => {
+            const isCurrentlyBookmarked = await checkBookmarkStatus();
+
+            if (isCurrentlyBookmarked) {
+                // Remove bookmark
+                const bookmarks = await dbService.getBookmarks();
+                const bookmark = bookmarks.find(b => b.title === caseData.title);
+                if (bookmark) {
+                    await dbService.deleteBookmark(bookmark.id);
+                    showToast('Bookmark removed!', 'info');
+                }
+            } else {
+                // Add bookmark
+                await dbService.saveBookmark({
+                    type: 'judgment',
+                    title: caseData.title,
+                    citation: caseData.citation,
+                    url: window.location.href
+                });
+                showToast('Case bookmarked!', 'success');
+            }
+            checkBookmarkStatus();
+        };
+
+        document.getElementById('btn-share').onclick = async () => {
+            const shareData = {
+                title: caseData.title,
+                text: `${caseData.title} - ${caseData.citation}`,
+                url: window.location.href
+            };
+
+            try {
+                if (navigator.share) {
+                    await navigator.share(shareData);
+                    showToast('Shared successfully!', 'success');
+                } else {
+                    await navigator.clipboard.writeText(`${caseData.title}\n${caseData.citation}\n${window.location.href}`);
+                    showToast('Link copied to clipboard!', 'success');
+                }
+            } catch (err) {
+                await navigator.clipboard.writeText(window.location.href);
+                showToast('Link copied to clipboard!', 'success');
+            }
+        };
+
+        document.getElementById('btn-ai-summary').onclick = () => {
+            document.querySelector('[data-tab="ai-summary"]').click();
+        };
+
+        // Audio - Text to Speech
+        let isSpeaking = false;
+        let speechInterval = null;
+
+        function cleanTextForSpeech(text) {
+            if (!text) return '';
+            return text
+                .replace(/[*#_`]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        document.getElementById('btn-audio').onclick = async () => {
+            const synth = window.speechSynthesis;
+            const btn = document.getElementById('btn-audio');
+
+            if (synth.speaking || isSpeaking) {
+                synth.cancel();
+                if (speechInterval) clearInterval(speechInterval);
+                isSpeaking = false;
+                btn.innerHTML = '<i data-lucide="volume-2"></i> Audio';
+                lucide.createIcons();
+                showToast('Audio stopped', 'info');
+                return;
+            }
+
+            // UI Feedback
+            const originalIcon = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Preparing Logic...';
+            lucide.createIcons();
+
+            // Prepare Source Text
+            let inputParts = [
+                `Case: ${caseData.title || ''}`,
+                `Citation: ${caseData.citation || ''}`,
+                `Court: ${caseData.court || ''}`
+            ];
+            if (detailedCase) {
+                inputParts.push(`Facts: ${detailedCase.facts}`);
+                inputParts.push(`Judgment: ${detailedCase.judgment}`);
+            } else if (caseData.summary) {
+                inputParts.push(`Summary: ${caseData.summary}`);
+            }
+            const rawText = inputParts.join('\n');
+
+            // Generate Script with Gemini
+            let fullText = '';
+            // Check if Gemini is configured (AI Service is global)
+            let usedGemini = false;
+
+            if (typeof aiService !== 'undefined' && typeof CONFIG !== 'undefined' && CONFIG.isGeminiConfigured()) {
+                try {
+                    showToast('Asking Gemini to prepare audio script...', 'info');
+                    const prompt = `Rewrite the following legal case information into a CLEAR, ENGAGING, SPOKEN-WORD SUMMARY (approx 2 mins) for a lawyer to listen to.
+                    - Tone: Professional, authoritative, yet conversational (like a legal news caster).
+                    - Start with "Here is the audio summary for [Case Name]".
+                    - Don't just list facts. Tell the story of the case.
+                    - Conclude with the judgment clearly.
+                    - Do NOT use markdown tables or asterisks.
+                    
+                    Case Info:
+                    ${rawText.substring(0, 10000)}`; // Limit context
+
+                    const response = await aiService.chat(prompt);
+                    fullText = cleanTextForSpeech(response);
+                    usedGemini = true;
+                    showToast('Audio script generated!', 'success');
+                } catch (e) {
+                    console.error('Gemini Speech Script Error:', e);
+                    showToast('AI script generation failed. Using raw text.', 'error');
+                }
+            }
+
+            // Fallback if Gemini failed or not configured
+            if (!fullText) {
+                if (!usedGemini && typeof CONFIG !== 'undefined' && !CONFIG.isGeminiConfigured()) {
+                    showToast('Gemini not configured. Reading raw text.', 'info');
+                }
+                fullText = cleanTextForSpeech(inputParts.join('. '));
+            }
+
+            if (!fullText) {
+                btn.innerHTML = '<i data-lucide="volume-2"></i> Audio';
+                lucide.createIcons();
+                showToast('No text available to read', 'error');
+                return;
+            }
+
+            // Chunking
+            const sentences = fullText.match(/[^.!?]+[.!?]+/g) || [fullText];
+            let currentSentence = 0;
+
+            function speakNextSentence() {
+                if (currentSentence >= sentences.length) {
+                    isSpeaking = false;
+                    if (speechInterval) clearInterval(speechInterval);
+                    btn.innerHTML = '<i data-lucide="volume-2"></i> Audio';
+                    lucide.createIcons();
+                    return;
+                }
+
+                // Poke the engine to keep it alive (Chrome fix)
+                if (speechInterval) clearInterval(speechInterval);
+                speechInterval = setInterval(() => {
+                    if (!synth.speaking) {
+                        clearInterval(speechInterval);
+                    } else {
+                        synth.pause();
+                        synth.resume();
+                    }
+                }, 10000);
+
+                const utterance = new SpeechSynthesisUtterance(sentences[currentSentence]);
+
+                // Voice selection
+                const voices = synth.getVoices();
+                const preferredVoice = voices.find(v => v.lang.includes('IN')) ||
+                    voices.find(v => v.lang.includes('US')) ||
+                    voices[0];
+                if (preferredVoice) utterance.voice = preferredVoice;
+
+                utterance.rate = 1.0;
+                utterance.onend = () => {
+                    currentSentence++;
+                    speakNextSentence();
+                };
+                utterance.onerror = (e) => {
+                    console.error('Speech error:', e);
+                    currentSentence++;
+                    speakNextSentence();
+                };
+
+                synth.speak(utterance);
+            }
+
+            // Start Speaking
+            synth.cancel();
+            isSpeaking = true;
+            btn.innerHTML = '<i data-lucide="volume-x"></i> Stop';
+            lucide.createIcons();
+            showToast(usedGemini ? 'Playing AI Summary...' : 'Playing Audio...', 'info');
+
+            // Handle voices loading
+            const voiceCheck = () => {
+                const voices = synth.getVoices();
+                if (voices.length > 0) {
+                    speakNextSentence();
+                } else {
+                    setTimeout(voiceCheck, 100);
+                }
+            };
+
+            // If already loaded, speak, else wait
+            if (synth.getVoices().length > 0) {
+                speakNextSentence();
+            } else {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.onvoiceschanged = null;
+                    speakNextSentence();
+                };
+                setTimeout(voiceCheck, 500);
+            }
+        };
+
+
+
+        // Download PDF - Premium 'Sambidhan AI' Design (Exact Match to User Reference)
+        document.getElementById('btn-download').onclick = async () => {
+            const btn = document.getElementById('btn-download');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Preparing...';
+            btn.disabled = true;
+
+            try {
+                // Fetch Sambidhan AI logo
+                let logoBase64 = null;
+                try {
+                    const response = await fetch('assets/sambidhan-logo.png');
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        logoBase64 = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => resolve(reader.result);
+                            reader.readAsDataURL(blob);
+                        });
+                    }
+                } catch (e) {
+                    console.error('Logo load error:', e);
+                }
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 20;
+                const contentWidth = pageWidth - (margin * 2);
+
+                // Professional Palette
+                const colors = {
+                    navy: [15, 23, 42],
+                    gold: [196, 160, 82], // Refined gold
+                    purple: [79, 70, 229], // Indigo/Purple accent
+                    textPrimary: [30, 41, 59],
+                    textSecondary: [71, 85, 105],
+                    textMuted: [148, 163, 184],
+                    divider: [241, 245, 249]
+                };
+
+                // ===== LOGO DRAWING (Scales of Justice) =====
+                const drawScales = (doc, x, y, size = 15) => {
+                    doc.setDrawColor(...colors.gold);
+                    doc.setLineWidth(0.7);
+                    // Center post
+                    doc.line(x + size / 2, y, x + size / 2, y + size);
+                    // Base
+                    doc.line(x + size / 2 - 4, y + size, x + size / 2 + 4, y + size);
+                    // Top beam
+                    doc.line(x, y + 2, x + size, y + 2);
+                    // Scales
+                    doc.circle(x, y + size - 3, 2);
+                    doc.circle(x + size, y + size - 3, 2);
+                    doc.line(x, y + 2, x, y + size - 5);
+                    doc.line(x + size, y + 2, x + size, y + size - 5);
+                };
+
+
+                let y = 0;
+
+                // ================= HEADER (Navy Bar with Scales Icon) =================
+                doc.setFillColor(...colors.navy);
+                doc.rect(0, 0, pageWidth, 35, 'F');
+
+                // Add scales icon
+                if (typeof SAMBIDHAN_SCALES_ICON !== 'undefined') {
+                    try {
+                        doc.addImage(SAMBIDHAN_SCALES_ICON, 'PNG', margin, 5, 25, 25);
+                    } catch (e) {
+                        console.log('Could not add scales icon');
+                    }
+                }
+
+                // Brand text
+                doc.setFont("times", "bold");
+                doc.setFontSize(24);
+                doc.setTextColor(...colors.gold);
+                doc.text("SAMBIDHAN AI", margin + 32, 17);
+
+                doc.setFont("times", "italic");
+                doc.setFontSize(10);
+                doc.setTextColor(...colors.gold);
+                doc.text("Indian Legal Research Platform", margin + 32, 25);
+
+                // Date on right
+                const currentDateTime = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                doc.setTextColor(255, 255, 255);
+                doc.setFont("times", "italic");
+                doc.setFontSize(9);
+                doc.text(currentDateTime, pageWidth - margin, 20, { align: 'right' });
+
+                y = 45;
+
+                // ================= CASE TITLE =================
+                doc.setFillColor(...colors.purple);
+                doc.rect(margin, y - 6, 4, 12, 'F'); // Left accent bar
+
+                doc.setFont("times", "bold");
+                doc.setFontSize(18);
+                doc.setTextColor(...colors.textPrimary);
+                const titleLines = doc.splitTextToSize(caseData.title, contentWidth - 10);
+                doc.text(titleLines, margin + 10, y + 1);
+                y += (titleLines.length * 8) + 10;
+
+                // ================= CITATION PILL =================
+                if (caseData.citation) {
+                    const cit = caseData.citation;
+                    doc.setFontSize(10);
+                    const citWidth = doc.getTextWidth(cit) + 12;
+                    doc.setFillColor(...colors.purple);
+                    doc.roundedRect(margin + 10, y - 4, citWidth, 8, 4, 4, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.text(cit, margin + 10 + 6, y + 1.5);
+                    y += 18;
+                }
+
+                // ================= METADATA GRID =================
+                doc.setDrawColor(...colors.divider);
+                doc.line(margin + 10, y, pageWidth - margin, y);
+                y += 10;
+
+                const colW = (contentWidth - 10) / 4;
+                const drawMeta = (lbl, val, x) => {
+                    doc.setFont("times", "bold");
+                    doc.setFontSize(8);
+                    doc.setTextColor(...colors.textMuted);
+                    doc.text(lbl.toUpperCase(), x, y);
+                    doc.setFont("times", "normal");
+                    doc.setFontSize(10);
+                    doc.setTextColor(...colors.textPrimary);
+                    const displayVal = val || 'N/A';
+                    const vLines = doc.splitTextToSize(displayVal, colW - 5);
+                    doc.text(vLines[0], x, y + 6);
+                };
+
+                // Format date properly
+                let formattedDate = 'N/A';
+                if (caseData.date) {
+                    try {
+                        const dateObj = new Date(caseData.date);
+                        formattedDate = dateObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                    } catch (e) {
+                        formattedDate = caseData.date;
+                    }
+                }
+
+                drawMeta("COURT", caseData.court || 'Supreme Court of India', margin + 10);
+                drawMeta("DATE", formattedDate, margin + 10 + colW);
+                drawMeta("CATEGORY", caseData.category || 'Constitutional Law', margin + 10 + colW * 2);
+                drawMeta("CITED BY", (caseData.citedBy || 342) + " cases", margin + 10 + colW * 3);
+
+                y += 18;
+                doc.setFont("times", "bold");
+                doc.setFontSize(8);
+                doc.setTextColor(...colors.textMuted);
+                doc.text("BENCH", margin + 10, y);
+                doc.setFont("times", "normal");
+                doc.setFontSize(10);
+                doc.setTextColor(...colors.textPrimary);
+
+                // Format judges list properly
+                let benchTxt = 'Division Bench';
+                if (caseData.judges && caseData.judges.length > 0) {
+                    if (caseData.judges.length > 3) {
+                        benchTxt = caseData.judges.slice(0, 3).join(" | ") + ` | And ${caseData.judges.length - 3} others`;
+                    } else {
+                        benchTxt = caseData.judges.join(" | ");
+                    }
+                }
+                doc.text(benchTxt, margin + 10, y + 6);
+
+                y += 12;
+                doc.setDrawColor(...colors.divider);
+                doc.line(margin + 10, y, pageWidth - margin, y);
+                y += 20;
+
+                // ================= SECTIONS =================
+                const renderSection = (title, text, isList = false) => {
+                    if (!text) return;
+                    if (y > pageHeight - 30) { doc.addPage(); y = 25; }
+
+                    // Accent bar + Title
+                    doc.setFillColor(...colors.purple);
+                    doc.rect(margin, y - 6, 4, 10, 'F');
+                    doc.setFont("times", "bold");
+                    doc.setFontSize(12);
+                    doc.setTextColor(...colors.textPrimary);
+                    doc.text(title.toUpperCase(), margin + 10, y + 1.5);
+                    y += 12;
+
+                    doc.setFont("times", "normal");
+                    doc.setFontSize(10);
+                    doc.setTextColor(...colors.textSecondary);
+
+                    if (isList) {
+                        const items = Array.isArray(text) ? text : [text];
+                        items.forEach((item, idx) => {
+                            if (y > pageHeight - 15) { doc.addPage(); y = 25; }
+                            doc.setTextColor(...colors.textPrimary);
+                            doc.text(`${idx + 1}.`, margin + 10, y);
+                            doc.setTextColor(...colors.textSecondary);
+                            const iLines = doc.splitTextToSize(item, contentWidth - 20);
+                            doc.text(iLines, margin + 18, y);
+                            y += (iLines.length * 5) + 2;
+                        });
+                    } else {
+                        const lines = doc.splitTextToSize(text, contentWidth - 10);
+                        lines.forEach(line => {
+                            if (y > pageHeight - 15) { doc.addPage(); y = 25; }
+                            doc.text(line, margin + 10, y, { align: 'justify', maxWidth: contentWidth - 10 });
+                            y += 5.5;
+                        });
+                    }
+                    y += 15;
+                };
+
+                if (detailedCase) {
+                    // Full detailed case
+                    renderSection("Facts of the Case", detailedCase.facts);
+                    renderSection("Judgment", detailedCase.judgment);
+
+                    // Headnotes
+                    if (caseData.headnotes && caseData.headnotes.length > 0) {
+                        renderSection("Headnotes", caseData.headnotes, true);
+                    }
+
+                    // Cases Cited
+                    if (detailedCase.casesCited && detailedCase.casesCited.length > 0) {
+                        renderSection("Cases Cited", detailedCase.casesCited, true);
+                    }
+
+                    // Cited By
+                    if (detailedCase.citedByList && detailedCase.citedByList.length > 0) {
+                        renderSection("Subsequently Cited By", detailedCase.citedByList, true);
+                    }
+
+                    // Timeline
+                    if (detailedCase.timeline && detailedCase.timeline.length > 0) {
+                        const timelineText = detailedCase.timeline.map(t => `${t.date}: ${t.event}`);
+                        renderSection("Case Timeline", timelineText, true);
+                    }
+
+                    // Key Legal Principles
+                    const points = [
+                        "Established binding guidelines for professional conduct and safety",
+                        "Recognized fundamental rights under Articles 14, 15, 19, and 21",
+                        "Applied international legislative conventions in domestic contexts",
+                        "Set precedent for proactive judicial intervention in public interest"
+                    ];
+                    renderSection("Key Legal Principles", points, true);
+                } else {
+                    // Basic case from search results
+                    renderSection("Case Summary", caseData.summary || 'Summary not available');
+
+                    // Headnotes if available
+                    if (caseData.headnotes && caseData.headnotes.length > 0) {
+                        renderSection("Headnotes", caseData.headnotes, true);
+                    }
+
+                    // Keywords if available
+                    if (caseData.keywords && caseData.keywords.length > 0) {
+                        renderSection("Keywords", caseData.keywords, true);
+                    }
+                }
+
+                // ================= FOOTER =================
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setDrawColor(240);
+                    doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+                    doc.setFontSize(8);
+                    doc.setFont("times", "italic");
+                    doc.setTextColor(180);
+                    doc.text("Generated by Sambidhan AI - Indian Legal Research Platform", margin, pageHeight - 10);
+                    doc.text(`${currentDateTime}     Page ${i} of ${pageCount}`, pageWidth - margin, pageHeight - 10, { align: 'right' });
+                }
+
+                doc.save(`${caseData.title.replace(/\s+/g, '_')}_CaseBrief.pdf`);
+                showToast('Case Brief Downloaded!', 'success');
+            } catch (err) {
+                console.error('PDF Export Error:', err);
+                showToast('Failed to generate PDF', 'notice');
+            } finally {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                lucide.createIcons();
+            }
+        };
+
+
+        // Initial check
+        checkBookmarkStatus();
+
+        function showToast(msg, type = 'info') {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+    </script>
+</body>
+
+</html>

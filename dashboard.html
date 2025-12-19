@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your personalized legal research dashboard - Sambidhan AI">
+    <title>Dashboard | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            /* Premium Dark Navy Theme */
+            --bg-sidebar: #050a12;
+            --bg-main: #0a0f18;
+            --bg-card: #111827;
+            --bg-card-hover: #1e293b;
+            --border-color: #1f2937;
+            --primary: #3b82f6;
+            --primary-light: rgba(59, 130, 246, 0.2);
+            --accent: #f59e0b;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Layout */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-decoration: none;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo-icon-box {
+            width: 55px;
+            height: 55px;
+            background: rgba(10, 20, 35, 0.95);
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-icon-box .logo-scales {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .logo-text-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            line-height: 1.2;
+        }
+
+        .logo-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #d4a537;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .logo-tagline {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 0.7rem;
+            font-style: italic;
+            color: #d4a537;
+            opacity: 0.9;
+            line-height: 1.2;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.2) 0%, rgba(245, 158, 11, 0.15) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(201, 162, 39, 0.3);
+            overflow: hidden;
+        }
+
+        .logo-icon img,
+        .logo-image {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Main Content area */
+        .main-wrapper {
+            margin-left: 260px;
+            flex: 1;
+            min-height: 100vh;
+        }
+
+        .top-bar {
+            height: 64px;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(10, 17, 26, 0.8);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .search-mini {
+            position: relative;
+            width: 400px;
+        }
+
+        .search-mini input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .search-mini svg {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-card-hover);
+            color: white;
+            border-color: var(--text-muted);
+        }
+
+        /* Main Content Layout */
+        .main-content {
+            padding: 2rem;
+        }
+
+        .welcome-section {
+            margin-bottom: 2rem;
+        }
+
+        .welcome-title {
+            font-family: 'Georgia', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: white;
+        }
+
+        .welcome-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Grid sections from Dashboard */
+        .grid-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: var(--bg-card);
+            padding: 1.25rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s;
+        }
+
+        .action-card:hover {
+            border-color: var(--primary);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .action-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-title {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-trend {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .trend-up {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .trend-down {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Lists */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.5rem;
+        }
+
+        .content-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-family: 'Georgia', serif;
+            font-size: 1.125rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+        }
+
+        .view-all {
+            color: var(--primary);
+            font-size: 0.8125rem;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .list-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--border-color);
+        }
+
+        .list-item-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .case-card {
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .case-card:hover {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .case-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .case-info {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .case-tag {
+            font-size: 0.75rem;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* Alerts */
+        .alert-card {
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            background: rgba(239, 68, 68, 0.05);
+            margin-bottom: 1rem;
+        }
+
+        .alert-card.orange {
+            border-color: rgba(245, 158, 11, 0.2);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .alert-card.yellow {
+            border-color: rgba(234, 179, 8, 0.2);
+            background: rgba(234, 179, 8, 0.05);
+        }
+
+        .alert-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .alert-dot.orange {
+            background: #f59e0b;
+        }
+
+        .alert-dot.yellow {
+            background: #eab308;
+        }
+
+        .alert-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Bookmarks */
+        .bookmark-item {
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .bookmark-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .bookmark-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .item-tag {
+            font-size: 0.7rem;
+            background: var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <a href="index.html" class="logo">
+            <div class="logo-icon-box">
+                <img src="assets/scales-icon.png" alt="Sambidhan" class="logo-scales">
+            </div>
+            <div class="logo-text-group">
+                <span class="logo-title">SAMBIDHAN</span>
+                <span class="logo-tagline">Indian Legal Research<br>Platform</span>
+            </div>
+        </a>
+
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item active">
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+            </a>
+            <a href="search.html" class="nav-item">
+                <i data-lucide="search"></i>
+                Search Cases
+            </a>
+            <a href="ai-assistant.html" class="nav-item">
+                <i data-lucide="bot"></i>
+                AI Assistant
+            </a>
+            <a href="bare-acts.html" class="nav-item">
+                <i data-lucide="book-open"></i>
+                Bare Acts
+            </a>
+            <a href="document-analyzer.html" class="nav-item">
+                <i data-lucide="file-search"></i>
+                Doc Analyzer
+            </a>
+            <a href="news.html" class="nav-item">
+                <i data-lucide="newspaper"></i>
+                Legal News
+            </a>
+            <div style="margin-top: auto; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <a href="#" class="nav-item">
+                    <i data-lucide="settings"></i>
+                    Settings
+                </a>
+                <a href="login.html" class="nav-item" style="color: #ef4444;">
+                    <i data-lucide="log-out"></i>
+                    Sign Out
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="main-wrapper">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="search-mini">
+                <i data-lucide="search"></i>
+                <input type="text" placeholder="Quick search for cases, acts or sections...">
+            </div>
+
+            <div class="top-actions">
+                <button class="icon-btn"><i data-lucide="bell"></i></button>
+                <div
+                    style="display: flex; align-items: center; gap: 0.75rem; padding-left: 1rem; border-left: 1px solid var(--border-color);">
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.8125rem; font-weight: 600;" id="user-name-label">Advocate Name</div>
+                        <div style="font-size: 0.6875rem; color: var(--text-muted);">Verified Legal Expert</div>
+                    </div>
+                    <div
+                        style="width: 36px; height: 36px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                        AN
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <h1 class="welcome-title" id="welcome-msg">Welcome back, Advocate</h1>
+                <p class="welcome-subtitle">Your personalized legal research dashboard</p>
+            </section>
+
+            <!-- Quick Actions Grid -->
+            <div class="grid-section">
+                <a href="search.html" class="action-card">
+                    <div class="action-icon" style="background: rgba(99, 102, 241, 0.15); color: #818cf8;"><i
+                            data-lucide="search"></i></div>
+                    <div class="action-title">Advanced Search</div>
+                </a>
+                <a href="ai-assistant.html" class="action-card">
+                    <div class="action-icon" style="background: rgba(168, 85, 247, 0.15); color: #c084fc;"><i
+                            data-lucide="brain"></i></div>
+                    <div class="action-title">AI Assistant</div>
+                </a>
+                <a href="document-analyzer.html" class="action-card">
+                    <div class="action-icon" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8;"><i
+                            data-lucide="upload"></i></div>
+                    <div class="action-title">Document Analyzer</div>
+                </a>
+                <a href="drafting.html" class="action-card">
+                    <div class="action-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399;"><i
+                            data-lucide="file-text"></i></div>
+                    <div class="action-title">Draft Document</div>
+                </a>
+                <a href="bare-acts.html" class="action-card">
+                    <div class="action-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;"><i
+                            data-lucide="book"></i></div>
+                    <div class="action-title">Bare Acts</div>
+                </a>
+                <a href="analytics.html" class="action-card">
+                    <div class="action-icon" style="background: rgba(225, 29, 72, 0.15); color: #fb7185;"><i
+                            data-lucide="bar-chart-2"></i></div>
+                    <div class="action-title">Analytics</div>
+                </a>
+                <a href="compare.html" class="action-card">
+                    <div class="action-icon" style="background: rgba(20, 184, 166, 0.15); color: #2dd4bf;"><i
+                            data-lucide="git-branch"></i></div>
+                    <div class="action-title">Section Comparison</div>
+                </a>
+                <a href="news.html" class="action-card">
+                    <div class="action-icon" style="background: rgba(239, 68, 68, 0.15); color: #f87171;"><i
+                            data-lucide="newspaper"></i></div>
+                    <div class="action-title">Legal News</div>
+                </a>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid-section">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="action-icon" style="background: rgba(59, 130, 246, 0.1); color: #60a5fa;"><i
+                                data-lucide="search" style="width: 18px;"></i></div>
+                        <span class="stat-trend trend-up">+12%</span>
+                    </div>
+                    <div class="stat-label">Searches This Month</div>
+                    <div class="stat-value">124</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="action-icon" style="background: rgba(168, 85, 247, 0.1); color: #c084fc;"><i
+                                data-lucide="bookmark" style="width: 18px;"></i></div>
+                        <span class="stat-trend trend-up">+8</span>
+                    </div>
+                    <div class="stat-label">Saved Bookmarks</div>
+                    <div class="stat-value">48</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="action-icon" style="background: rgba(14, 165, 233, 0.1); color: #38bdf8;"><i
+                                data-lucide="clock" style="width: 18px;"></i></div>
+                        <span class="stat-trend trend-down">-5%</span>
+                    </div>
+                    <div class="stat-label">Research Hours</div>
+                    <div class="stat-value">32h</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="action-icon" style="background: rgba(16, 185, 129, 0.1); color: #34d399;"><i
+                                data-lucide="trending-up" style="width: 18px;"></i></div>
+                        <span class="stat-trend trend-up">+18%</span>
+                    </div>
+                    <div class="stat-label">Cases Reviewed</div>
+                    <div class="stat-value">76</div>
+                </div>
+            </div>
+
+            <!-- Two Column Content -->
+            <div class="dashboard-layout">
+                <!-- Left Side -->
+                <div class="left-column">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="history" style="width:18px;"></i> Recent Searches
+                            </div>
+                            <a href="#" class="view-all">View All</a>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-item-icon"><i data-lucide="clock" style="width:14px;"></i></div>
+                            <span style="font-size: 0.875rem;">Article 21 Right to Life</span>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-item-icon"><i data-lucide="clock" style="width:14px;"></i></div>
+                            <span style="font-size: 0.875rem;">Contract Act Section 10</span>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-item-icon"><i data-lucide="clock" style="width:14px;"></i></div>
+                            <span style="font-size: 0.875rem;">Arbitration and Conciliation Act</span>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-item-icon"><i data-lucide="clock" style="width:14px;"></i></div>
+                            <span style="font-size: 0.875rem;">Criminal Procedure Code Section 154</span>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="eye" style="width:18px;"></i> Recently Viewed</div>
+                            <a href="#" class="view-all">View All</a>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-name">Vishaka vs State of Rajasthan</div>
+                            <div class="case-info">Supreme Court of India · 1997 <span class="case-tag">Constitutional
+                                    Law</span></div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-name">Kesavananda Bharati vs State of Kerala</div>
+                            <div class="case-info">Supreme Court of India · 1973 <span class="case-tag">Constitutional
+                                    Law</span></div>
+                        </div>
+                        <div class="case-card">
+                            <div class="case-name">Maneka Gandhi vs Union of India</div>
+                            <div class="case-info">Supreme Court of India · 1978 <span class="case-tag">Fundamental
+                                    Rights</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="right-sidebar">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="bell" style="width:18px;"></i> Legal Alerts</div>
+                        </div>
+                        <div class="alert-card">
+                            <div class="alert-title"><span class="alert-dot"></span> New Amendment to Consumer
+                                Protection Act</div>
+                            <div class="alert-time">Today</div>
+                        </div>
+                        <div class="alert-card orange">
+                            <div class="alert-title"><span class="alert-dot orange"></span> Recent SC Judgment on
+                                Privacy Rights</div>
+                            <div class="alert-time">Yesterday</div>
+                        </div>
+                        <div class="alert-card yellow">
+                            <div class="alert-title"><span class="alert-dot yellow"></span> Updated GST Rules 2024</div>
+                            <div class="alert-time">2 days ago</div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-header">
+                            <div class="card-title"><i data-lucide="bookmark" style="width:18px;"></i> Bookmarks</div>
+                        </div>
+                        <div class="bookmark-item">
+                            <div class="bookmark-title">Indian Contract Act, 1872</div>
+                            <div class="bookmark-meta">
+                                <span class="item-tag">Bare Act</span>
+                                <span>2 days ago</span>
+                            </div>
+                        </div>
+                        <div class="bookmark-item">
+                            <div class="bookmark-title">M.C. Mehta vs Union of India</div>
+                            <div class="bookmark-meta">
+                                <span class="item-tag">Judgment</span>
+                                <span>1 week ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="services/database-service.js"></script>
+    <script>
+        lucide.createIcons();
+
+        async function loadDashboardData() {
+            // Load User Info
+            const demoUser = localStorage.getItem('demo_user');
+            if (demoUser) {
+                try {
+                    const user = JSON.parse(demoUser);
+                    const firstName = user.user_metadata?.first_name || 'Advocate';
+                    const lastName = user.user_metadata?.last_name || '';
+                    document.getElementById('welcome-msg').textContent = `Welcome back, ${firstName}`;
+                    document.getElementById('user-name-label').textContent = `${firstName} ${lastName}`;
+                } catch (e) { }
+            }
+
+            // Load Real Bookmarks
+            const bookmarks = await dbService.getBookmarks(5);
+            const bookmarkContainer = document.querySelector('.bookmark-item')?.parentElement;
+
+            if (bookmarkContainer) {
+                // Filter out invalid bookmarks
+                const validBookmarks = bookmarks.filter(b =>
+                    b.title &&
+                    b.title.trim() !== '' &&
+                    !b.title.toLowerCase().includes('loading')
+                );
+
+                if (validBookmarks.length > 0) {
+                    // Clear static bookmarks
+                    bookmarkContainer.querySelectorAll('.bookmark-item').forEach(el => el.remove());
+
+                    validBookmarks.forEach(b => {
+                        const div = document.createElement('div');
+                        div.className = 'bookmark-item';
+                        const date = b.created_at ? new Date(b.created_at).toLocaleDateString() : 'Recently';
+                        div.innerHTML = `
+                            <div class="bookmark-title">${b.title}</div>
+                            <div class="bookmark-meta">
+                                <span class="item-tag">${b.item_type || 'Legal'}</span>
+                                <span>${date}</span>
+                            </div>
+                        `;
+                        bookmarkContainer.appendChild(div);
+                    });
+
+                    // Update Badge Count
+                    document.querySelector('.stat-card:nth-child(2) .stat-value').textContent = validBookmarks.length;
+                }
+                // If no valid bookmarks, keep the static demo items
+            }
+
+            // Load Recently Viewed
+            const recentlyViewed = await dbService.getRecentlyViewed(3);
+            const viewedCards = document.querySelectorAll('.case-card');
+            if (viewedCards.length > 0) {
+                const viewedContainer = viewedCards[0].parentElement;
+
+                if (recentlyViewed.length > 0) {
+                    // Clear static items
+                    viewedContainer.querySelectorAll('.case-card').forEach(el => el.remove());
+
+                    recentlyViewed.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'case-card';
+                        div.innerHTML = `
+                            <div class="case-name">${item.title}</div>
+                            <div class="case-info">${item.citation || 'Legal Document'} <span class="case-tag">${item.item_type || 'Case'}</span></div>
+                        `;
+                        div.onclick = () => {
+                            localStorage.setItem('selectedCase', JSON.stringify({
+                                title: item.title,
+                                citation: item.citation
+                            }));
+                            window.location.href = 'case-detail.html';
+                        };
+                        viewedContainer.appendChild(div);
+                    });
+
+                    // Update Cases Reviewed Count
+                    document.querySelector('.stat-card:nth-child(4) .stat-value').textContent = recentlyViewed.length;
+                }
+            }
+
+            // Load Search History
+            const history = await dbService.getSearchHistory(4);
+            const searchItems = document.querySelectorAll('.list-item');
+            if (searchItems.length > 0) {
+                const searchContainer = searchItems[0].parentElement;
+
+                // Filter out invalid/empty searches
+                const validHistory = history.filter(h => h.query && h.query.trim() !== '' && h.query.toLowerCase() !== 'nothing to say');
+
+                if (validHistory.length > 0) {
+                    // Clear static history
+                    searchContainer.querySelectorAll('.list-item').forEach(el => el.remove());
+
+                    validHistory.forEach(h => {
+                        const div = document.createElement('div');
+                        div.className = 'list-item';
+                        div.style.cursor = 'pointer';
+                        div.innerHTML = `
+                            <div class="list-item-icon"><i data-lucide="clock" style="width:14px;"></i></div>
+                            <span style="font-size: 0.875rem;">${h.query}</span>
+                        `;
+                        div.onclick = () => {
+                            window.location.href = `search.html?q=${encodeURIComponent(h.query)}`;
+                        };
+                        searchContainer.appendChild(div);
+                    });
+                    lucide.createIcons();
+
+                    // Update Searches Count
+                    document.querySelector('.stat-card:nth-child(1) .stat-value').textContent = validHistory.length;
+                }
+                // If no valid history, keep the static demo items
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadDashboardData);
+
+        // Clear invalid search history entries
+        function clearInvalidSearchHistory() {
+            const searches = JSON.parse(localStorage.getItem('search_history') || '[]');
+            const validSearches = searches.filter(s => s.query && s.query.trim() !== '' && s.query.toLowerCase() !== 'nothing to say');
+            localStorage.setItem('search_history', JSON.stringify(validSearches));
+        }
+        clearInvalidSearchHistory();
+    </script>
+</body>
+
+</html>

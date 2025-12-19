@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Sambidhan AI - India's most advanced AI-powered legal research platform. Access Supreme Court, High Court judgments, Bare Acts, and intelligent legal tools.">
+    <meta name="keywords"
+        content="Indian law, legal research, Supreme Court judgments, High Court cases, Bare Acts, legal AI, case law, Indian judiciary">
+    <meta name="author" content="Sambidhan AI">
+    <title>Sambidhan AI | AI-Powered Legal Research Engine for India</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Header / Navigation -->
+    <header class="main-header" id="main-header">
+        <nav class="nav-container">
+            <div class="logo">
+                <div class="logo-icon-box">
+                    <img src="assets/scales-icon.png" alt="Sambidhan">
+                </div>
+                <div class="logo-text-group">
+                    <span class="logo-title">SAMBIDHAN</span>
+                    <span class="logo-tagline">Indian Legal Research<br>Platform</span>
+                </div>
+            </div>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#features" class="nav-link">Features</a></li>
+                <li><a href="#database" class="nav-link">Database</a></li>
+                <li><a href="#ai-tools" class="nav-link">AI Tools</a></li>
+                <li><a href="#pricing" class="nav-link">Pricing</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="login.html" class="btn btn-ghost" id="login-btn">Login</a>
+                <a href="login.html" class="btn btn-primary" id="trial-btn">
+                    <i data-lucide="sparkles"></i>
+                    Start Free Trial
+                </a>
+            </div>
+
+            <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <i data-lucide="menu"></i>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i data-lucide="zap"></i>
+                <span>Powered by Advanced AI</span>
+            </div>
+
+            <h1 class="hero-title">
+                India's Most Intelligent
+                <span class="gradient-text">Legal Research</span>
+                Platform
+            </h1>
+
+            <p class="hero-description">
+                Access millions of judgments from Supreme Court, High Courts, and Tribunals.
+                Experience AI-powered summaries, voice search, citation tracking, and an intelligent
+                legal assistant that transforms how you research law.
+            </p>
+
+            <!-- Search Bar -->
+            <div class="hero-search">
+                <div class="search-container">
+                    <div class="search-icon">
+                        <i data-lucide="search"></i>
+                    </div>
+                    <input type="text" class="search-input"
+                        placeholder="Search judgments, acts, sections, or ask a legal question..." id="main-search">
+                    <button class="voice-search-btn" id="voice-search-btn" title="Voice Search">
+                        <i data-lucide="mic"></i>
+                    </button>
+                    <a href="search.html" class="search-btn">
+                        <span>Search</span>
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="search-suggestions">
+                    <span class="suggestion-label">Popular:</span>
+                    <button class="suggestion-chip">Kesavananda Bharati</button>
+                    <button class="suggestion-chip">Article 21</button>
+                    <button class="suggestion-chip">IPC Section 302</button>
+                    <button class="suggestion-chip">Motor Vehicles Act</button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number" data-count="2500000">2.5M+</div>
+                    <div class="stat-label">Judgments</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="5000">5,000+</div>
+                    <div class="stat-label">Bare Acts</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="50000">50K+</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-number">99.9%</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Visual -->
+        <div class="hero-visual">
+            <div class="dashboard-preview">
+                <div class="preview-header">
+                    <div class="preview-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <span class="preview-title">Sambidhan AI Dashboard</span>
+                </div>
+                <div class="preview-content">
+                    <div class="preview-sidebar">
+                        <div class="sidebar-item active"><i data-lucide="home"></i></div>
+                        <div class="sidebar-item"><i data-lucide="search"></i></div>
+                        <div class="sidebar-item"><i data-lucide="book-open"></i></div>
+                        <div class="sidebar-item"><i data-lucide="bookmark"></i></div>
+                        <div class="sidebar-item"><i data-lucide="file-text"></i></div>
+                        <div class="sidebar-item"><i data-lucide="bot"></i></div>
+                    </div>
+                    <div class="preview-main">
+                        <div class="preview-card card-1">
+                            <div class="card-icon"><i data-lucide="scale"></i></div>
+                            <div class="card-text">Recent Judgments</div>
+                        </div>
+                        <div class="preview-card card-2">
+                            <div class="card-icon"><i data-lucide="trending-up"></i></div>
+                            <div class="card-text">Analytics</div>
+                        </div>
+                        <div class="preview-card card-3">
+                            <div class="card-icon"><i data-lucide="brain"></i></div>
+                            <div class="card-text">AI Assistant</div>
+                        </div>
+                        <div class="preview-card card-4">
+                            <div class="card-icon"><i data-lucide="git-branch"></i></div>
+                            <div class="card-text">Case Timeline</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Elements -->
+            <div class="floating-card float-1">
+                <i data-lucide="check-circle"></i>
+                <span>AI Summary Generated</span>
+            </div>
+            <div class="floating-card float-2">
+                <i data-lucide="link"></i>
+                <span>12 Citations Found</span>
+            </div>
+            <div class="floating-card float-3">
+                <i data-lucide="languages"></i>
+                <span>Hindi Translation Ready</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trusted By Section -->
+    <section class="trusted-section">
+        <div class="container">
+            <p class="trusted-label">Trusted by leading law firms and institutions across India</p>
+            <div class="trusted-logos">
+                <div class="logo-item">Supreme Court Bar Association</div>
+                <div class="logo-item">Delhi High Court</div>
+                <div class="logo-item">National Law University</div>
+                <div class="logo-item">Cyril Amarchand</div>
+                <div class="logo-item">AZB & Partners</div>
+                <div class="logo-item">Khaitan & Co</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">
+                    <i data-lucide="star"></i>
+                    Features
+                </span>
+                <h2 class="section-title">Everything You Need for <span class="gradient-text">Legal Research</span></h2>
+                <p class="section-description">
+                    A comprehensive suite of tools designed to make legal research faster, smarter, and more efficient
+                    than ever before.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="search"></i></div>
+                    <h3 class="feature-title">Advanced Search</h3>
+                    <p class="feature-description">Powerful boolean search with filters for date, court, bench, subject,
+                        and citation.</p>
+                </div>
+
+                <div class="feature-card featured">
+                    <div class="feature-badge">Most Popular</div>
+                    <div class="feature-icon"><i data-lucide="brain"></i></div>
+                    <h3 class="feature-title">AI Legal Assistant</h3>
+                    <p class="feature-description">Ask legal questions in natural language. Get instant answers with
+                        citations.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="mic"></i></div>
+                    <h3 class="feature-title">Voice Search</h3>
+                    <p class="feature-description">Search hands-free with advanced voice recognition in multiple
+                        languages.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="git-branch"></i></div>
+                    <h3 class="feature-title">Case Timeline</h3>
+                    <p class="feature-description">Interactive visual timelines showing case history and related
+                        judgments.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="link-2"></i></div>
+                    <h3 class="feature-title">Citation Tracking</h3>
+                    <p class="feature-description">Automatic citation detection and tracking with validity verification.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="file-text"></i></div>
+                    <h3 class="feature-title">Smart Summaries</h3>
+                    <p class="feature-description">AI-generated summaries, headnotes, and key takeaways for every
+                        judgment.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="bar-chart-3"></i></div>
+                    <h3 class="feature-title">Analytics Dashboard</h3>
+                    <p class="feature-description">Visualize trends, judge statistics, and case outcomes with charts.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon"><i data-lucide="languages"></i></div>
+                    <h3 class="feature-title">Multilingual Support</h3>
+                    <p class="feature-description">Instant translations in Hindi, Tamil, Telugu, Marathi, and more.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Database Section -->
+    <section class="database-section" id="database">
+        <div class="container">
+            <div class="database-content">
+                <div class="database-info">
+                    <span class="section-badge">
+                        <i data-lucide="database"></i>
+                        Comprehensive Coverage
+                    </span>
+                    <h2 class="section-title">India's Most Complete <span class="gradient-text">Legal Database</span>
+                    </h2>
+                    <p class="section-description">
+                        From landmark Supreme Court decisions to the latest Tribunal orders, we've got you covered with
+                        real-time updates.
+                    </p>
+
+                    <div class="database-list">
+                        <div class="database-item">
+                            <div class="db-icon"><i data-lucide="building-2"></i></div>
+                            <div class="db-content">
+                                <h4>Supreme Court of India</h4>
+                                <p>Complete coverage from 1950 to present day with daily updates</p>
+                            </div>
+                            <span class="db-count">850K+</span>
+                        </div>
+
+                        <div class="database-item">
+                            <div class="db-icon"><i data-lucide="landmark"></i></div>
+                            <div class="db-content">
+                                <h4>All High Courts</h4>
+                                <p>25 High Courts including Delhi, Bombay, Madras, Calcutta & more</p>
+                            </div>
+                            <span class="db-count">1.5M+</span>
+                        </div>
+
+                        <div class="database-item">
+                            <div class="db-icon"><i data-lucide="gavel"></i></div>
+                            <div class="db-content">
+                                <h4>Tribunals & Commissions</h4>
+                                <p>NCLAT, NCLT, ITAT, SAT, NGT, Consumer Forums & more</p>
+                            </div>
+                            <span class="db-count">200K+</span>
+                        </div>
+
+                        <div class="database-item">
+                            <div class="db-icon"><i data-lucide="book-open"></i></div>
+                            <div class="db-content">
+                                <h4>Bare Acts & Rules</h4>
+                                <p>Central & State Acts with amendments, rules and regulations</p>
+                            </div>
+                            <span class="db-count">5,000+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="database-visual">
+                    <div class="courts-map">
+                        <div class="map-marker supreme-court">
+                            <div class="marker-pulse"></div>
+                            <span>Supreme Court</span>
+                        </div>
+                        <div class="map-marker hc-delhi">
+                            <div class="marker-pulse"></div>
+                            <span>Delhi HC</span>
+                        </div>
+                        <div class="map-marker hc-bombay">
+                            <div class="marker-pulse"></div>
+                            <span>Bombay HC</span>
+                        </div>
+                        <div class="map-marker hc-madras">
+                            <div class="marker-pulse"></div>
+                            <span>Madras HC</span>
+                        </div>
+                        <div class="map-marker hc-calcutta">
+                            <div class="marker-pulse"></div>
+                            <span>Calcutta HC</span>
+                        </div>
+                        <svg class="india-outline" viewBox="0 0 400 450" fill="none">
+                            <path
+                                d="M200 20 L320 60 L360 120 L380 200 L360 280 L340 320 L300 380 L260 420 L200 440 L140 420 L100 380 L60 320 L40 280 L20 200 L40 120 L80 60 Z"
+                                stroke="url(#mapGradient)" stroke-width="2" fill="none" />
+                            <defs>
+                                <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#6366f1" />
+                                    <stop offset="100%" stop-color="#8b5cf6" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Tools Section -->
+    <section class="ai-section" id="ai-tools">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">
+                    <i data-lucide="sparkles"></i>
+                    AI-Powered
+                </span>
+                <h2 class="section-title">Experience the Future of <span class="gradient-text">Legal Research</span>
+                </h2>
+                <p class="section-description">
+                    Our AI ecosystem transforms how you interact with legal information.
+                </p>
+            </div>
+
+            <div class="ai-showcase">
+                <div class="ai-chat-demo">
+                    <div class="chat-header">
+                        <div class="chat-avatar"><i data-lucide="bot"></i></div>
+                        <div class="chat-info">
+                            <h4>Sambidhan Bot</h4>
+                            <span class="online-status">Online • Ready to help</span>
+                        </div>
+                    </div>
+
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message bot">
+                            <div class="message-content">
+                                Hello! I'm Sambidhan Bot, your AI legal assistant. How can I assist you today?
+                            </div>
+                        </div>
+                        <div class="message user">
+                            <div class="message-content">
+                                What are the key principles in Kesavananda Bharati case?
+                            </div>
+                        </div>
+                        <div class="message bot typing-animation">
+                            <div class="message-content">
+                                <strong>Kesavananda Bharati v. State of Kerala (1973)</strong> established the
+                                <strong>Basic
+                                    Structure Doctrine</strong>:
+                                <ul>
+                                    <li>Supremacy of the Constitution</li>
+                                    <li>Democratic & Republican form</li>
+                                    <li>Separation of powers</li>
+                                    <li>Federal character</li>
+                                    <li>Judicial review</li>
+                                </ul>
+                                <span class="citation-tag">📚 AIR 1973 SC 1461</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" placeholder="Ask any legal question..." id="chat-input">
+                        <button class="chat-send-btn"><i data-lucide="send"></i></button>
+                    </div>
+                </div>
+
+                <div class="ai-features-list">
+                    <div class="ai-feature-item">
+                        <div class="ai-feature-icon"><i data-lucide="file-scan"></i></div>
+                        <div class="ai-feature-content">
+                            <h4>Document Analysis</h4>
+                            <p>Upload documents for instant citation detection and risk analysis.</p>
+                        </div>
+                    </div>
+
+                    <div class="ai-feature-item">
+                        <div class="ai-feature-icon"><i data-lucide="audio-lines"></i></div>
+                        <div class="ai-feature-content">
+                            <h4>Audio Judgments</h4>
+                            <p>Listen to AI-narrated judgments in English and Hindi.</p>
+                        </div>
+                    </div>
+
+                    <div class="ai-feature-item">
+                        <div class="ai-feature-icon"><i data-lucide="file-diff"></i></div>
+                        <div class="ai-feature-content">
+                            <h4>Section Comparison</h4>
+                            <p>Compare different versions of acts with changes highlighted.</p>
+                        </div>
+                    </div>
+
+                    <div class="ai-feature-item">
+                        <div class="ai-feature-icon"><i data-lucide="pen-tool"></i></div>
+                        <div class="ai-feature-content">
+                            <h4>Draft Assistance</h4>
+                            <p>AI-powered drafting with templates for petitions and agreements.</p>
+                        </div>
+                    </div>
+
+                    <div class="ai-feature-item">
+                        <div class="ai-feature-icon"><i data-lucide="trending-up"></i></div>
+                        <div class="ai-feature-content">
+                            <h4>Predictive Analytics</h4>
+                            <p>Analyze case outcomes and success rates based on historical data.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Pricing Section -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">
+                    <i data-lucide="credit-card"></i>
+                    Pricing
+                </span>
+                <h2 class="section-title">Simple, Transparent <span class="gradient-text">Pricing</span></h2>
+                <p class="section-description">Choose the plan that fits your needs.</p>
+            </div>
+
+            <div class="pricing-toggle">
+                <span class="toggle-label active" id="monthly-label">Monthly</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="pricing-toggle">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label" id="yearly-label">Yearly <span class="save-badge">Save 20%</span></span>
+            </div>
+
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="plan-header">
+                        <h3 class="plan-name">Student</h3>
+                        <p class="plan-description">Perfect for law students</p>
+                    </div>
+                    <div class="plan-price">
+                        <span class="currency">₹</span>
+                        <span class="amount" data-monthly="499" data-yearly="399">499</span>
+                        <span class="period">/month</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li><i data-lucide="check"></i> Full database access</li>
+                        <li><i data-lucide="check"></i> 50 AI queries/month</li>
+                        <li><i data-lucide="check"></i> Basic search filters</li>
+                        <li><i data-lucide="check"></i> Bookmark & save</li>
+                        <li><i data-lucide="check"></i> Mobile app access</li>
+                        <li class="disabled"><i data-lucide="x"></i> Document analysis</li>
+                        <li class="disabled"><i data-lucide="x"></i> Team collaboration</li>
+                    </ul>
+                    <button class="btn btn-outline plan-btn">Get Started</button>
+                </div>
+
+                <div class="pricing-card featured">
+                    <div class="popular-badge">Most Popular</div>
+                    <div class="plan-header">
+                        <h3 class="plan-name">Professional</h3>
+                        <p class="plan-description">For practicing lawyers</p>
+                    </div>
+                    <div class="plan-price">
+                        <span class="currency">₹</span>
+                        <span class="amount" data-monthly="1499" data-yearly="1199">1499</span>
+                        <span class="period">/month</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li><i data-lucide="check"></i> Everything in Student</li>
+                        <li><i data-lucide="check"></i> Unlimited AI queries</li>
+                        <li><i data-lucide="check"></i> Advanced search & filters</li>
+                        <li><i data-lucide="check"></i> Document analysis (100/mo)</li>
+                        <li><i data-lucide="check"></i> Draft assistance</li>
+                        <li><i data-lucide="check"></i> Citation tracking</li>
+                        <li><i data-lucide="check"></i> Offline reading</li>
+                    </ul>
+                    <button class="btn btn-primary plan-btn">Get Started</button>
+                </div>
+
+                <div class="pricing-card">
+                    <div class="plan-header">
+                        <h3 class="plan-name">Enterprise</h3>
+                        <p class="plan-description">For law firms</p>
+                    </div>
+                    <div class="plan-price">
+                        <span class="currency">₹</span>
+                        <span class="amount" data-monthly="4999" data-yearly="3999">4999</span>
+                        <span class="period">/user/month</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li><i data-lucide="check"></i> Everything in Professional</li>
+                        <li><i data-lucide="check"></i> Unlimited document analysis</li>
+                        <li><i data-lucide="check"></i> Team collaboration tools</li>
+                        <li><i data-lucide="check"></i> Custom integrations</li>
+                        <li><i data-lucide="check"></i> Dedicated account manager</li>
+                        <li><i data-lucide="check"></i> Priority support</li>
+                        <li><i data-lucide="check"></i> Training sessions</li>
+                    </ul>
+                    <button class="btn btn-outline plan-btn">Contact Sales</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">
+                    <i data-lucide="quote"></i>
+                    Testimonials
+                </span>
+                <h2 class="section-title">Loved by <span class="gradient-text">Legal Professionals</span></h2>
+            </div>
+
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <p>"Sambidhan AI has revolutionized how our firm conducts research. The AI summaries save us
+                            hours
+                            every day."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">RS</div>
+                        <div class="author-info">
+                            <h4>Rajesh Sharma</h4>
+                            <p>Senior Partner, Sharma & Associates</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <p>"The citation tracking feature is incredibly accurate. I can trace case history in minutes
+                            instead of hours."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">PM</div>
+                        <div class="author-info">
+                            <h4>Priya Menon</h4>
+                            <p>Advocate, Supreme Court of India</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <p>"As a law student, the affordable pricing and comprehensive database have been a
+                            game-changer."
+                        </p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">AK</div>
+                        <div class="author-info">
+                            <h4>Arjun Kumar</h4>
+                            <p>Student, NLSIU Bangalore</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Transform Your Legal Research?</h2>
+                <p class="cta-description">
+                    Join thousands of legal professionals who trust Sambidhan AI.
+                </p>
+                <div class="cta-actions">
+                    <button class="btn btn-primary btn-large">
+                        <i data-lucide="sparkles"></i>
+                        Start 14-Day Free Trial
+                    </button>
+                    <button class="btn btn-ghost btn-large">
+                        <i data-lucide="play-circle"></i>
+                        Watch Demo
+                    </button>
+                </div>
+                <p class="cta-note">No credit card required • Full access to all features</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <h2 class="contact-title">Get in Touch</h2>
+                    <p class="contact-description">Our team is here to help you find the perfect solution.</p>
+
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <i data-lucide="mail"></i>
+                            <span>support@Sambidhan AI.in</span>
+                        </div>
+                        <div class="contact-item">
+                            <i data-lucide="phone"></i>
+                            <span>+91 1800-123-4567 (Toll Free)</span>
+                        </div>
+                        <div class="contact-item">
+                            <i data-lucide="map-pin"></i>
+                            <span>Lawson Chambers, Connaught Place, New Delhi</span>
+                        </div>
+                    </div>
+
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i data-lucide="linkedin"></i></a>
+                        <a href="#" class="social-link"><i data-lucide="twitter"></i></a>
+                        <a href="#" class="social-link"><i data-lucide="youtube"></i></a>
+                        <a href="#" class="social-link"><i data-lucide="instagram"></i></a>
+                    </div>
+                </div>
+
+                <form class="contact-form" id="contact-form">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone</label>
+                            <input type="tel" id="phone" name="phone" placeholder="+91 9876543210">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <select id="subject" name="subject" required>
+                            <option value="">Select a topic</option>
+                            <option value="demo">Request a Demo</option>
+                            <option value="pricing">Pricing Inquiry</option>
+                            <option value="support">Technical Support</option>
+                            <option value="partnership">Partnership</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="4" placeholder="How can we help you?"
+                            required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>Send Message</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <div class="logo-icon-box">
+                            <img src="assets/scales-icon.png" alt="Sambidhan">
+                        </div>
+                        <div class="logo-text-group">
+                            <span class="logo-title">SAMBIDHAN</span>
+                            <span class="logo-tagline">Indian Legal Research<br>Platform</span>
+                        </div>
+                    </div>
+                    <p class="footer-tagline">India's most intelligent legal research platform powered by AI.</p>
+                    <div class="app-badges">
+                        <a href="#" class="app-badge">
+                            <i data-lucide="smartphone"></i>
+                            <div>
+                                <span>Download on</span>
+                                <strong>App Store</strong>
+                            </div>
+                        </a>
+                        <a href="#" class="app-badge">
+                            <i data-lucide="smartphone"></i>
+                            <div>
+                                <span>Get it on</span>
+                                <strong>Google Play</strong>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#">Features</a></li>
+                        <li><a href="#">Pricing</a></li>
+                        <li><a href="#">AI Tools</a></li>
+                        <li><a href="#">Mobile App</a></li>
+                        <li><a href="#">API Access</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Documentation</a></li>
+                        <li><a href="#">Legal Blog</a></li>
+                        <li><a href="#">Webinars</a></li>
+                        <li><a href="#">Case Studies</a></li>
+                        <li><a href="#">Help Center</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Partners</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                        <li><a href="#">Disclaimer</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2024 Sambidhan AI. All rights reserved. Made with ❤️ in India</p>
+                <div class="footer-certifications">
+                    <span>🔒 256-bit SSL Encryption</span>
+                    <span>✓ GDPR Compliant</span>
+                    <span>✓ ISO 27001 Certified</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <div class="mobile-menu-header">
+            <div class="logo">
+                <div class="logo-icon"><img src="assets/scales-icon.png" alt="Sambidhan AI" class="logo-image"></div>
+                <span class="logo-text">Sambidhan AI</span>
+            </div>
+            <button class="mobile-close-btn" id="mobile-close-btn">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <ul class="mobile-nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#database">Database</a></li>
+            <li><a href="#ai-tools">AI Tools</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="mobile-nav-actions">
+            <button class="btn btn-ghost btn-block">Login</button>
+            <button class="btn btn-primary btn-block">Start Free Trial</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

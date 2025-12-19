@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Compare Legal Sections Side by Side - Sambidhan AI">
+    <title>Section Comparison | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+    <style>
+        .compare-page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .compare-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+        }
+
+        .compare-header {
+            margin-bottom: var(--space-xl);
+        }
+
+        .compare-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            color: white;
+            margin-bottom: var(--space-sm);
+        }
+
+        .compare-header p {
+            color: var(--gray-400);
+        }
+
+        .compare-presets {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: var(--space-sm) var(--space-lg);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-full);
+            color: var(--gray-400);
+            font-weight: 500;
+            transition: all var(--transition-base);
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: white;
+        }
+
+        .preset-btn.active {
+            background: var(--gradient-primary);
+            border-color: transparent;
+            color: white;
+        }
+
+        .compare-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+        }
+
+        .compare-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: var(--space-lg);
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .panel-selects {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .panel-selects select {
+            flex: 1;
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .panel-title h3 {
+            font-size: 1rem;
+            color: white;
+        }
+
+        .panel-badge {
+            padding: 2px 8px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-sm);
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--primary-400);
+        }
+
+        .panel-badge.old {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+        }
+
+        .panel-badge.new {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .panel-content {
+            padding: var(--space-xl);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .section-block {
+            margin-bottom: var(--space-xl);
+            padding-bottom: var(--space-xl);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-number {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+
+        .section-text {
+            color: var(--gray-300);
+            line-height: 1.8;
+            font-size: 0.9375rem;
+        }
+
+        .section-text .added {
+            background: rgba(16, 185, 129, 0.2);
+            padding: 2px 4px;
+            border-radius: 2px;
+            color: var(--success);
+        }
+
+        .section-text .removed {
+            background: rgba(239, 68, 68, 0.2);
+            padding: 2px 4px;
+            border-radius: 2px;
+            color: var(--error);
+            text-decoration: line-through;
+        }
+
+        .section-text .modified {
+            background: rgba(251, 191, 36, 0.2);
+            padding: 2px 4px;
+            border-radius: 2px;
+            color: var(--warning);
+        }
+
+        .comparison-legend {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-xl);
+            margin-top: var(--space-xl);
+            padding: var(--space-lg);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 0.875rem;
+            color: var(--gray-400);
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .legend-color.added {
+            background: rgba(16, 185, 129, 0.3);
+            border: 1px solid var(--success);
+        }
+
+        .legend-color.removed {
+            background: rgba(239, 68, 68, 0.3);
+            border: 1px solid var(--error);
+        }
+
+        .legend-color.modified {
+            background: rgba(251, 191, 36, 0.3);
+            border: 1px solid var(--warning);
+        }
+
+        .sync-scroll {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            justify-content: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .sync-scroll label {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 0.875rem;
+            color: var(--gray-400);
+            cursor: pointer;
+        }
+
+        @media (max-width: 1024px) {
+            .compare-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .compare-main {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="compare-page">
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <div class="logo-icon"><img src="assets/scales-icon.png" alt="Sambidhan AI" class="logo-image"></div>
+            <span class="logo-text">Sambidhan AI</span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">
+                <a href="dashboard.html" class="sidebar-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="sidebar-link">
+                    <i data-lucide="search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="bare-acts.html" class="sidebar-link">
+                    <i data-lucide="book-open"></i>
+                    <span>Bare Acts</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Tools</div>
+                <a href="compare.html" class="sidebar-link active">
+                    <i data-lucide="file-diff"></i>
+                    <span>Compare Sections</span>
+                </a>
+                <a href="drafting.html" class="sidebar-link">
+                    <i data-lucide="pen-tool"></i>
+                    <span>Document Drafting</span>
+                </a>
+                <a href="ai-assistant.html" class="sidebar-link">
+                    <i data-lucide="bot"></i>
+                    <span>AI Assistant</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">RS</div>
+                <div class="user-info">
+                    <div class="user-name">Rajesh Sharma</div>
+                    <div class="user-plan">Professional Plan</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="compare-main">
+        <div class="compare-header">
+            <h1>📋 Section Comparison</h1>
+            <p>Compare provisions across different acts or view amendments side by side.</p>
+        </div>
+
+        <div class="compare-presets">
+            <button class="preset-btn active">IPC vs BNS</button>
+            <button class="preset-btn">CrPC vs BNSS</button>
+            <button class="preset-btn">Evidence Act vs BSA</button>
+            <button class="preset-btn">Companies Act 1956 vs 2013</button>
+            <button class="preset-btn">Custom Comparison</button>
+        </div>
+
+        <div class="sync-scroll">
+            <label>
+                <input type="checkbox" checked>
+                <i data-lucide="link"></i>
+                Sync scroll between panels
+            </label>
+        </div>
+
+        <div class="compare-container">
+            <!-- Left Panel - Old Act -->
+            <div class="compare-panel">
+                <div class="panel-header">
+                    <div class="panel-selects">
+                        <select>
+                            <option>Indian Penal Code, 1860</option>
+                            <option>Code of Criminal Procedure, 1973</option>
+                            <option>Indian Evidence Act, 1872</option>
+                        </select>
+                        <select>
+                            <option>Section 302</option>
+                            <option>Section 299</option>
+                            <option>Section 300</option>
+                            <option>Section 304</option>
+                        </select>
+                    </div>
+                    <div class="panel-title">
+                        <h3>Indian Penal Code, 1860</h3>
+                        <span class="panel-badge old">Repealed</span>
+                    </div>
+                </div>
+                <div class="panel-content" id="left-panel">
+                    <div class="section-block">
+                        <span class="section-number">Section 299</span>
+                        <h4 class="section-title">Culpable homicide</h4>
+                        <div class="section-text">
+                            <p>Whoever causes death by doing an act with the intention of causing death, or with the
+                                intention of causing such bodily injury as is likely to cause death, or with the
+                                knowledge that he is likely by such act to cause death, commits the offence of culpable
+                                homicide.</p>
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <span class="section-number">Section 300</span>
+                        <h4 class="section-title">Murder</h4>
+                        <div class="section-text">
+                            <p><span class="removed">Except in the cases hereinafter excepted</span>, culpable homicide
+                                is murder, if the act by which the death is caused is done with the intention of causing
+                                death, or—</p>
+                            <p><strong>Secondly</strong>—If it is done with the intention of causing such bodily injury
+                                as the offender knows to be likely to cause the death of the person to whom the harm is
+                                caused, or—</p>
+                            <p><strong>Thirdly</strong>—If it is done with the intention of causing bodily injury to any
+                                person and the bodily injury intended to be inflicted is sufficient in the ordinary
+                                course of nature to cause death, or—</p>
+                            <p><strong>Fourthly</strong>—If the person committing the act knows that it is so imminently
+                                dangerous that it must, in all probability, cause death or such bodily injury as is
+                                likely to cause death, and commits such act without any excuse for incurring the risk of
+                                causing death or such injury as aforesaid.</p>
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <span class="section-number">Section 302</span>
+                        <h4 class="section-title">Punishment for murder</h4>
+                        <div class="section-text">
+                            <p>Whoever commits murder shall be punished with <span class="modified">death, or
+                                    imprisonment for life</span>, and shall also be liable to fine.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - New Act -->
+            <div class="compare-panel">
+                <div class="panel-header">
+                    <div class="panel-selects">
+                        <select>
+                            <option>Bharatiya Nyaya Sanhita, 2023</option>
+                            <option>Bharatiya Nagarik Suraksha Sanhita, 2023</option>
+                            <option>Bharatiya Sakshya Adhiniyam, 2023</option>
+                        </select>
+                        <select>
+                            <option>Section 103</option>
+                            <option>Section 100</option>
+                            <option>Section 101</option>
+                            <option>Section 105</option>
+                        </select>
+                    </div>
+                    <div class="panel-title">
+                        <h3>Bharatiya Nyaya Sanhita, 2023</h3>
+                        <span class="panel-badge new">In Force</span>
+                    </div>
+                </div>
+                <div class="panel-content" id="right-panel">
+                    <div class="section-block">
+                        <span class="section-number">Section 100</span>
+                        <h4 class="section-title">Culpable homicide</h4>
+                        <div class="section-text">
+                            <p>Whoever causes death by doing an act with the intention of causing death, or with the
+                                intention of causing such bodily injury as is likely to cause death, or with the
+                                knowledge that he is likely by such act to cause death, commits the offence of culpable
+                                homicide.</p>
+                            <p><span class="added"><strong>Explanation</strong>—A person who causes bodily injury to
+                                    another who is labouring under a disorder, disease or bodily infirmity, and thereby
+                                    accelerates the death of that other, shall be deemed to have caused his
+                                    death.</span></p>
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <span class="section-number">Section 101</span>
+                        <h4 class="section-title">Murder</h4>
+                        <div class="section-text">
+                            <p><span class="added">Subject to certain exceptions</span>, culpable homicide is murder, if
+                                the act by which the death is caused is done with the intention of causing death, or—
+                            </p>
+                            <p><strong>Secondly</strong>—If it is done with the intention of causing such bodily injury
+                                as the offender knows to be likely to cause the death of the person to whom the harm is
+                                caused, or—</p>
+                            <p><strong>Thirdly</strong>—If it is done with the intention of causing bodily injury to any
+                                person and the bodily injury intended to be inflicted is sufficient in the ordinary
+                                course of nature to cause death, or—</p>
+                            <p><strong>Fourthly</strong>—If the person committing the act knows that it is so imminently
+                                dangerous that it must, in all probability, cause death or such bodily injury as is
+                                likely to cause death, and commits such act without any excuse for incurring the risk of
+                                causing death or such injury as aforesaid.</p>
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <span class="section-number">Section 103</span>
+                        <h4 class="section-title">Punishment for murder</h4>
+                        <div class="section-text">
+                            <p>Whoever commits murder shall be punished with <span class="modified">death, or
+                                    imprisonment for life, or imprisonment for a term which shall not be less than five
+                                    years but which may extend to imprisonment for life</span>, and shall also be liable
+                                to fine.</p>
+                            <p><span class="added"><strong>(2)</strong> When a group of five or more persons acting in
+                                    concert commits murder on the ground of race, caste or community, sex, place of
+                                    birth, language, personal belief or any other similar ground, each member of such
+                                    group shall be punished with death or with imprisonment for life, and shall also be
+                                    liable to fine.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="comparison-legend">
+            <div class="legend-item">
+                <div class="legend-color added"></div>
+                <span>Added in new act</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color removed"></div>
+                <span>Removed from old act</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color modified"></div>
+                <span>Modified provision</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Sync scroll
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        let isSyncing = false;
+
+        leftPanel.addEventListener('scroll', () => {
+            if (!isSyncing && document.querySelector('input[type="checkbox"]').checked) {
+                isSyncing = true;
+                rightPanel.scrollTop = leftPanel.scrollTop;
+                setTimeout(() => isSyncing = false, 50);
+            }
+        });
+
+        rightPanel.addEventListener('scroll', () => {
+            if (!isSyncing && document.querySelector('input[type="checkbox"]').checked) {
+                isSyncing = true;
+                leftPanel.scrollTop = rightPanel.scrollTop;
+                setTimeout(() => isSyncing = false, 50);
+            }
+        });
+
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    </script>
+</body>
+
+</html>

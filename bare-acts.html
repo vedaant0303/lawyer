@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse Indian Bare Acts with amendments - Sambidhan AI">
+    <title>Bare Acts | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="services/ai-service.js"></script>
+    <script src="services/legal-data-service.js"></script>
+    <script src="services/database-service.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="assets/logo-data.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+    <style>
+        .bare-acts-page {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .acts-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+        }
+
+        .section-item {
+            padding: 40px var(--space-xl);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+        }
+
+        .section-item:last-child {
+            border-bottom: none;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .section-meta-tags {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .act-tag {
+            padding: 4px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.75rem !important;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 24px;
+            line-height: 1.3;
+        }
+
+        .legal-text-body {
+            line-height: 1.8;
+            color: var(--gray-200);
+            font-size: 1.1rem;
+        }
+
+        .legal-clause {
+            display: grid;
+            grid-template-columns: 40px 1fr;
+            margin-top: 16px;
+            gap: 8px;
+        }
+
+        .clause-num {
+            color: var(--primary-400);
+            font-weight: 700;
+            font-family: var(--font-display);
+        }
+
+        .legal-subclauses {
+            margin-top: 12px;
+            padding-left: 0;
+            grid-column: 2;
+        }
+
+        .legal-subclause {
+            display: grid;
+            grid-template-columns: 40px 1fr;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .subclause-num {
+            color: var(--gray-400);
+            font-weight: 600;
+        }
+
+        .legal-explanation {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(79, 70, 229, 0.05);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            font-size: 1rem;
+        }
+
+        .act-breadcrumbs {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            color: white;
+            margin-bottom: var(--space-sm);
+        }
+
+        .acts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .acts-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            color: white;
+            margin-bottom: var(--space-sm);
+        }
+
+        .acts-header p {
+            color: var(--gray-400);
+        }
+
+        .acts-search {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .acts-search .search-bar-large {
+            flex: 1;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xl);
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: var(--space-sm) var(--space-lg);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-full);
+            color: var(--gray-400);
+            font-weight: 500;
+            transition: all var(--transition-base);
+        }
+
+        .category-tab:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: white;
+        }
+
+        .category-tab.active {
+            background: var(--gradient-primary);
+            border-color: transparent;
+            color: white;
+        }
+
+        .acts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .act-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .act-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .act-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .act-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-400);
+        }
+
+        .act-year {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            color: var(--primary-400);
+            margin-bottom: var(--space-sm);
+        }
+
+        .act-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-sm);
+            line-height: 1.4;
+        }
+
+        .act-meta {
+            display: flex;
+            gap: var(--space-lg);
+            font-size: 0.8125rem;
+            color: var(--gray-500);
+            margin-bottom: var(--space-md);
+        }
+
+        .act-meta span {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .act-meta svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .act-tags {
+            display: flex;
+            gap: var(--space-xs);
+            flex-wrap: wrap;
+        }
+
+        .act-tag {
+            padding: 2px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            font-size: 0.6875rem;
+            color: var(--gray-400);
+        }
+
+        /* Act Detail View */
+        .act-detail-view {
+            display: none;
+        }
+
+        .act-detail-view.active {
+            display: block;
+        }
+
+        .act-detail-header {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        .act-detail-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-lg);
+        }
+
+        .act-detail-title h2 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .act-detail-meta {
+            display: flex;
+            gap: var(--space-xl);
+            flex-wrap: wrap;
+        }
+
+        .act-detail-meta .meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--gray-400);
+        }
+
+        .act-detail-meta svg {
+            width: 18px;
+            height: 18px;
+            color: var(--gray-500);
+        }
+
+        .act-content-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: var(--space-xl);
+        }
+
+        .act-toc {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+            position: sticky;
+            top: var(--space-lg);
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .toc-title {
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toc-search {
+            margin-bottom: var(--space-md);
+            position: relative;
+        }
+
+        .toc-search svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 14px;
+            color: var(--gray-500);
+            pointer-events: none;
+        }
+
+        .toc-search input {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md) var(--space-sm) 34px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 0.875rem;
+            transition: all var(--transition-base);
+        }
+
+        .toc-search input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-400);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .toc-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .toc-chapter {
+            margin-bottom: var(--space-sm);
+        }
+
+        .toc-chapter-title {
+            padding: var(--space-sm);
+            color: var(--gray-300);
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .toc-chapter-title:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .toc-chapter-title svg {
+            width: 14px;
+            height: 14px;
+            transition: transform var(--transition-fast);
+        }
+
+        .toc-chapter.open .toc-chapter-title svg {
+            transform: rotate(90deg);
+        }
+
+        .toc-sections {
+            display: none;
+            padding-left: var(--space-lg);
+        }
+
+        .toc-chapter.open .toc-sections {
+            display: block;
+        }
+
+        .toc-section {
+            padding: var(--space-xs) var(--space-sm);
+            color: var(--gray-500);
+            font-size: 0.8125rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .toc-section:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: white;
+        }
+
+        .toc-section.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-400);
+        }
+
+        .act-sections-content {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+        }
+
+        .section-item {
+            padding: var(--space-lg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-item:last-child {
+            border-bottom: none;
+        }
+
+        .section-number {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: var(--space-md);
+        }
+
+        .section-text {
+            color: var(--gray-300);
+            line-height: 1.8;
+            margin-bottom: var(--space-md);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .section-action-btn {
+            padding: var(--space-xs) var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            font-size: 0.8125rem;
+            color: var(--gray-400);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            transition: all var(--transition-fast);
+        }
+
+        .section-action-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-400);
+        }
+
+        .section-action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Statutory Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .status-inforce {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-amended {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-omitted {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Section status visual cues */
+        .section-item.section-omitted {
+            opacity: 0.7;
+            border-left: 3px solid #ef4444;
+        }
+
+        .section-item.section-amended {
+            border-left: 3px solid #f59e0b;
+        }
+
+        .section-item.section-inforce {
+            border-left: 3px solid #10b981;
+        }
+
+        /* Source citation */
+        .section-source {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-sm);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .section-source svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        @media (max-width: 1200px) {
+            .acts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .acts-main {
+                margin-left: 0;
+            }
+
+            .acts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .act-content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .act-toc {
+                position: static;
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="bare-acts-page">
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <div class="logo-icon-box">
+                <img src="assets/scales-icon.png" alt="Sambidhan">
+            </div>
+            <div class="logo-text-group">
+                <span class="logo-title">SAMBIDHAN</span>
+                <span class="logo-tagline">Indian Legal Research<br>Platform</span>
+            </div>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">
+                <a href="dashboard.html" class="sidebar-link">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="search.html" class="sidebar-link">
+                    <i data-lucide="search"></i>
+                    <span>Search</span>
+                </a>
+                <a href="ai-assistant.html" class="sidebar-link">
+                    <i data-lucide="bot"></i>
+                    <span>AI Assistant</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Library</div>
+                <a href="bare-acts.html" class="sidebar-link active">
+                    <i data-lucide="book-open"></i>
+                    <span>Bare Acts</span>
+                </a>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="bookmark"></i>
+                    <span>Bookmarks</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Tools</div>
+                <a href="document-analyzer.html" class="sidebar-link">
+                    <i data-lucide="file-scan"></i>
+                    <span>Document Analyzer</span>
+                </a>
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="file-diff"></i>
+                    <span>Compare Sections</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">RS</div>
+                <div class="user-info">
+                    <div class="user-name">Rajesh Sharma</div>
+                    <div class="user-plan">Professional Plan</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="acts-main">
+        <!-- Acts List View -->
+        <div id="acts-list-view">
+            <div class="acts-header">
+                <div>
+                    <h1>📚 Bare Acts & Legislation</h1>
+                    <p>Browse and search through 5,000+ Central and State Acts with latest amendments</p>
+                </div>
+            </div>
+
+            <div class="acts-search">
+                <div class="search-bar-large">
+                    <div class="search-icon"><i data-lucide="search"></i></div>
+                    <input type="text" id="acts-search-input" placeholder="Search acts, sections, or keywords...">
+                    <button class="btn btn-primary" id="acts-search-btn">Search</button>
+                </div>
+            </div>
+
+            <div class="category-tabs" id="category-tabs">
+                <button class="category-tab active" data-category="all">All Acts</button>
+                <button class="category-tab" data-category="constitution">Constitution</button>
+                <button class="category-tab" data-category="criminal">Criminal Law</button>
+                <button class="category-tab" data-category="civil">Civil Law</button>
+                <button class="category-tab" data-category="corporate">Corporate Law</button>
+                <button class="category-tab" data-category="tax">Tax Laws</button>
+                <button class="category-tab" data-category="labour">Labour Laws</button>
+                <button class="category-tab" data-category="property">Property Laws</button>
+            </div>
+
+            <!-- Results count -->
+            <div id="results-info" style="margin-bottom: var(--space-lg); color: var(--gray-400); font-size: 0.875rem;">
+                Showing all acts
+            </div>
+
+
+            <div class="acts-grid" id="acts-grid">
+                <!-- Acts will be loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- Act Detail View -->
+        <div id="act-detail-view" class="act-detail-view">
+            <button class="btn btn-ghost" onclick="hideActDetail()" style="margin-bottom: var(--space-lg);">
+                <i data-lucide="arrow-left"></i>
+                Back to Acts
+            </button>
+
+            <div class="act-breadcrumbs" style="margin-bottom: 20px; font-size: 0.875rem; color: var(--gray-400);">
+                <span onclick="hideActDetail()" style="cursor: pointer;">Acts</span>
+                <span style="margin: 0 10px;">/</span>
+                <span style="color: white; font-weight: 500;">Loading...</span>
+            </div>
+
+            <div class="act-detail-header">
+                <div class="act-detail-title">
+                    <div>
+                        <span class="act-year"></span>
+                        <h2>Loading Act...</h2>
+                    </div>
+                    <div style="display: flex; gap: var(--space-sm);">
+                        <button class="btn btn-primary" id="download-act-btn">
+                            <i data-lucide="download"></i>
+                            Download PDF
+                        </button>
+                        <button class="btn btn-outline" id="bookmark-act-header">
+                            <i data-lucide="bookmark"></i>
+                            <span>Bookmark</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="act-detail-meta">
+                    <!-- Meta info will be loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="act-content-grid">
+                <aside class="act-toc">
+                    <div class="toc-title">Table of Contents</div>
+                    <div class="toc-search">
+                        <i data-lucide="search"></i>
+                        <input type="text" placeholder="Search articles/sections...">
+                    </div>
+                    <div class="toc-list">
+                        <!-- TOC will be loaded dynamically -->
+                    </div>
+                </aside>
+
+                <div class="act-sections-content">
+                    <div class="loading-container" style="text-align: center; padding: 100px 0;">
+                        <div class="loading-spinner"></div>
+                        <p style="margin-top: 16px; color: var(--gray-400);">Fetching official legislative record...</p>
+                    </div>
+                </div>
+            </div>
+
+    </main>
+
+    <script src="services/database-service.js"></script>
+    <script src="services/legal-data-service.js"></script>
+    <script src="services/ai-service.js"></script>
+    <script>
+        let currentActData = null; // Store currently loaded act data for PDF export
+
+        /**
+         * Toast Notification System
+         */
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `error-toast ${type} show`;
+
+            const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+
+            toast.innerHTML = `
+                <div class="error-toast-icon">
+                    <i data-lucide="${icon}"></i>
+                </div>
+                <div class="error-toast-content">
+                    <div class="error-toast-title">${type === 'success' ? 'SUCCESS' : 'NOTICE'}</div>
+                    <div class="error-toast-message">${message}</div>
+                </div>
+            `;
+
+            document.body.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+        lucide.createIcons();
+
+        // Acts database with categories and comprehensive keywords
+        const actsDatabase = [
+            {
+                id: 'constitution',
+                year: 1950,
+                title: 'Constitution of India',
+                icon: 'scroll',
+                sections: '395 Articles',
+                extra: '12 Schedules',
+                tags: ['Fundamental Rights', 'DPSP', 'Preamble'],
+                keywords: ['article 14', 'article 15', 'article 16', 'article 19', 'article 21', 'article 32', 'writ', 'habeas corpus', 'mandamus', 'certiorari', 'prohibition', 'quo warranto', 'right to equality', 'right to freedom', 'right to life', 'liberty', 'freedom of speech', 'religion', 'equality before law', 'directive principles', 'dpsp', 'fundamental duties', 'president', 'prime minister', 'parliament', 'lok sabha', 'rajya sabha', 'supreme court', 'high court', 'emergency', 'amendment', 'preamble', 'sovereignty', 'socialist', 'secular', 'democratic', 'republic', 'justice', 'liberty', 'equality', 'fraternity', 'union', 'states', 'territories', 'citizenship', 'governor', 'chief minister', 'article 370', 'article 356', 'president rule', 'schedule'],
+                category: 'constitution',
+                lastAmended: '2023'
+            },
+            {
+                id: 'ipc',
+                year: 1860,
+                title: 'Indian Penal Code',
+                icon: 'gavel',
+                sections: '511 Sections',
+                extra: 'Last amended 2023',
+                tags: ['Criminal', 'Offences'],
+                keywords: ['section 302', 'section 304', 'section 307', 'section 376', 'section 420', 'section 498a', 'section 354', 'section 506', 'section 34', 'section 120b', 'murder', 'culpable homicide', 'attempt to murder', 'rape', 'cheating', 'dowry', 'cruelty', 'molestation', 'criminal intimidation', 'common intention', 'criminal conspiracy', 'theft', 'robbery', 'dacoity', 'extortion', 'kidnapping', 'abduction', 'wrongful confinement', 'assault', 'hurt', 'grievous hurt', 'defamation', 'forgery', 'counterfeiting', 'public nuisance', 'rioting', 'unlawful assembly', 'sedition', 'waging war', 'punishment'],
+                category: 'criminal',
+                lastAmended: '2023'
+            },
+            {
+                id: 'crpc',
+                year: 1973,
+                title: 'Code of Criminal Procedure',
+                icon: 'shield',
+                sections: '484 Sections',
+                extra: 'Last amended 2023',
+                tags: ['Procedure', 'Criminal'],
+                keywords: ['section 154', 'section 161', 'section 164', 'section 167', 'section 173', 'section 197', 'section 200', 'section 438', 'section 439', 'section 482', 'fir', 'first information report', 'chargesheet', 'bail', 'anticipatory bail', 'arrest', 'remand', 'investigation', 'cognizable', 'non-cognizable', 'bailable', 'non-bailable', 'warrant', 'summons', 'magistrate', 'sessions court', 'trial', 'prosecution', 'sanction', 'quashing', 'inherent powers', 'confession', 'dying declaration', 'police custody', 'judicial custody'],
+                category: 'criminal',
+                lastAmended: '2023'
+            },
+            {
+                id: 'evidence',
+                year: 1872,
+                title: 'Indian Evidence Act',
+                icon: 'file-check',
+                sections: '167 Sections',
+                extra: 'Last amended 2023',
+                tags: ['Evidence', 'Procedure'],
+                keywords: ['section 3', 'section 25', 'section 26', 'section 27', 'section 32', 'section 45', 'section 65b', 'section 101', 'section 114', 'burden of proof', 'confession', 'admission', 'dying declaration', 'expert evidence', 'electronic evidence', 'hearsay', 'relevance', 'admissibility', 'witness', 'examination', 'cross examination', 'leading question', 'hostile witness', 'accomplice', 'corroboration', 'presumption', 'judicial notice', 'documentary evidence', 'oral evidence', 'primary evidence', 'secondary evidence'],
+                category: 'criminal',
+                lastAmended: '2023'
+            },
+            {
+                id: 'bns',
+                year: 2023,
+                title: 'Bharatiya Nyaya Sanhita',
+                icon: 'gavel',
+                sections: '358 Sections',
+                extra: 'Replaces IPC',
+                tags: ['Criminal', 'New Law'],
+                keywords: ['new ipc', 'new penal code', 'criminal law reform', 'mob lynching', 'organized crime', 'terrorism', 'community service', 'petty offences', 'sedition abolished', 'gender neutral rape'],
+                category: 'criminal',
+                lastAmended: '2023'
+            },
+            {
+                id: 'bnss',
+                year: 2023,
+                title: 'Bharatiya Nagarik Suraksha Sanhita',
+                icon: 'shield',
+                sections: '531 Sections',
+                extra: 'Replaces CrPC',
+                tags: ['Procedure', 'New Law'],
+                keywords: ['new crpc', 'new criminal procedure', 'arrest procedure', 'bail provisions', 'zero fir', 'videography', 'forensic investigation', 'electronic evidence', 'trial within 45 days'],
+                category: 'criminal',
+                lastAmended: '2023'
+            },
+            {
+                id: 'bsa',
+                year: 2023,
+                title: 'Bharatiya Sakshya Adhiniyam',
+                icon: 'file-check',
+                sections: '170 Sections',
+                extra: 'Replaces Evidence Act',
+                tags: ['Evidence', 'New Law'],
+                keywords: ['new evidence act', 'electronic record', 'digital evidence', 'oral evidence', 'documentary evidence', 'electronic signature'],
+                category: 'criminal',
+                lastAmended: '2023'
+            },
+            {
+                id: 'contract',
+                year: 1872,
+                title: 'Indian Contract Act',
+                icon: 'handshake',
+                sections: '238 Sections',
+                extra: 'Last amended 1996',
+                tags: ['Civil', 'Agreements'],
+                keywords: ['section 2', 'section 10', 'section 11', 'section 14', 'section 23', 'section 73', 'section 74', 'offer', 'acceptance', 'consideration', 'capacity', 'free consent', 'coercion', 'undue influence', 'fraud', 'misrepresentation', 'mistake', 'void', 'voidable', 'unlawful', 'agreement', 'contract', 'breach', 'damages', 'specific performance', 'indemnity', 'guarantee', 'bailment', 'pledge', 'agency'],
+                category: 'civil',
+                lastAmended: '1996'
+            },
+            {
+                id: 'cpc',
+                year: 1908,
+                title: 'Code of Civil Procedure',
+                icon: 'scale',
+                sections: '158 Sections',
+                extra: '51 Orders',
+                tags: ['Civil', 'Procedure'],
+                keywords: ['order 1', 'order 6', 'order 7', 'order 9', 'order 21', 'order 39', 'order 41', 'section 9', 'section 10', 'section 11', 'section 96', 'section 100', 'section 114', 'section 115', 'plaint', 'written statement', 'suit', 'decree', 'judgment', 'appeal', 'revision', 'review', 'res judicata', 'stay', 'injunction', 'temporary injunction', 'execution', 'attachment', 'civil court', 'jurisdiction', 'limitation'],
+                category: 'civil',
+                lastAmended: '2018'
+            },
+            {
+                id: 'specific-relief',
+                year: 1963,
+                title: 'Specific Relief Act',
+                icon: 'file-text',
+                sections: '42 Sections',
+                extra: 'Last amended 2018',
+                tags: ['Civil', 'Contracts'],
+                keywords: ['section 10', 'section 14', 'section 16', 'section 20', 'specific performance', 'rectification', 'rescission', 'cancellation', 'declaratory decree', 'injunction', 'mandatory injunction', 'perpetual injunction', 'contract enforcement'],
+                category: 'civil',
+                lastAmended: '2018'
+            },
+            {
+                id: 'limitation',
+                year: 1963,
+                title: 'Limitation Act',
+                icon: 'clock',
+                sections: '32 Sections',
+                extra: '137 Articles',
+                tags: ['Civil', 'Time Limit'],
+                keywords: ['section 3', 'section 5', 'section 6', 'section 12', 'section 14', 'article 54', 'article 65', 'article 113', 'article 137', 'limitation period', 'time bar', 'prescribed period', 'condonation of delay', 'sufficient cause', 'acknowledgment', 'part payment', 'extension', 'computation of time', 'exclusion of time'],
+                category: 'civil',
+                lastAmended: '2013'
+            },
+            {
+                id: 'companies',
+                year: 2013,
+                title: 'Companies Act',
+                icon: 'building',
+                sections: '470 Sections',
+                extra: '7 Schedules',
+                tags: ['Corporate', 'Business'],
+                keywords: ['section 2', 'section 7', 'section 12', 'section 42', 'section 62', 'section 149', 'section 166', 'section 185', 'section 186', 'section 188', 'section 241', 'section 245', 'incorporation', 'memorandum', 'articles', 'director', 'independent director', 'shareholder', 'annual general meeting', 'board meeting', 'related party transaction', 'oppression', 'mismanagement', 'winding up', 'class action', 'csr', 'corporate social responsibility', 'nclt', 'nclat', 'roc', 'registrar of companies'],
+                category: 'corporate',
+                lastAmended: '2020'
+            },
+            {
+                id: 'llp',
+                year: 2008,
+                title: 'Limited Liability Partnership Act',
+                icon: 'users',
+                sections: '81 Sections',
+                extra: '4 Schedules',
+                tags: ['Corporate', 'Partnership'],
+                keywords: ['section 3', 'section 5', 'section 7', 'section 23', 'llp agreement', 'designated partner', 'limited liability', 'body corporate', 'registration', 'conversion', 'winding up'],
+                category: 'corporate',
+                lastAmended: '2020'
+            },
+            {
+                id: 'sebi',
+                year: 1992,
+                title: 'SEBI Act',
+                icon: 'trending-up',
+                sections: '35 Sections',
+                extra: 'Securities Regulation',
+                tags: ['Corporate', 'Securities'],
+                keywords: ['section 11', 'section 11b', 'section 12', 'section 15', 'securities market', 'stock exchange', 'insider trading', 'market manipulation', 'disclosure', 'listing', 'ipo', 'fpo', 'takeover', 'buyback', 'delisting', 'investor protection', 'sat', 'securities appellate tribunal'],
+                category: 'corporate',
+                lastAmended: '2023'
+            },
+            {
+                id: 'ibc',
+                year: 2016,
+                title: 'Insolvency and Bankruptcy Code',
+                icon: 'alert-triangle',
+                sections: '255 Sections',
+                extra: '11 Schedules',
+                tags: ['Corporate', 'Insolvency'],
+                keywords: ['section 7', 'section 9', 'section 10', 'section 14', 'section 29a', 'section 31', 'section 33', 'cirp', 'corporate insolvency resolution process', 'moratorium', 'resolution plan', 'liquidation', 'nclt', 'nclat', 'financial creditor', 'operational creditor', 'committee of creditors', 'coc', 'resolution professional', 'insolvency', 'bankruptcy', 'default', 'corporate debtor'],
+                category: 'corporate',
+                lastAmended: '2023'
+            },
+            {
+                id: 'income-tax',
+                year: 1961,
+                title: 'Income Tax Act',
+                icon: 'receipt',
+                sections: '298 Sections',
+                extra: '14 Schedules',
+                tags: ['Tax', 'Direct Tax'],
+                keywords: ['section 2', 'section 4', 'section 10', 'section 24', 'section 44ad', 'section 54', 'section 80c', 'section 80d', 'section 80g', 'section 139', 'section 143', 'section 147', 'section 148', 'section 194', 'income', 'tax', 'salary', 'capital gains', 'business income', 'house property', 'deduction', 'exemption', 'assessment', 'reassessment', 'tds', 'advance tax', 'return', 'itr', 'refund', 'penalty', 'prosecution', 'appeal'],
+                category: 'tax',
+                lastAmended: '2023'
+            },
+            {
+                id: 'gst',
+                year: 2017,
+                title: 'Central GST Act',
+                icon: 'percent',
+                sections: '174 Sections',
+                extra: 'Indirect Tax',
+                tags: ['Tax', 'GST'],
+                keywords: ['section 2', 'section 7', 'section 9', 'section 16', 'section 17', 'section 29', 'section 54', 'section 73', 'section 74', 'goods and services tax', 'input tax credit', 'itc', 'supply', 'cgst', 'sgst', 'igst', 'registration', 'invoice', 'e-way bill', 'refund', 'assessment', 'audit', 'anti-profiteering', 'composition scheme', 'gstr', 'return'],
+                category: 'tax',
+                lastAmended: '2023'
+            },
+            {
+                id: 'customs',
+                year: 1962,
+                title: 'Customs Act',
+                icon: 'ship',
+                sections: '161 Sections',
+                extra: 'Import/Export',
+                tags: ['Tax', 'Customs'],
+                keywords: ['section 2', 'section 12', 'section 17', 'section 28', 'section 46', 'section 111', 'section 112', 'customs duty', 'import', 'export', 'bill of entry', 'shipping bill', 'smuggling', 'confiscation', 'penalty', 'anti-dumping', 'safeguard duty', 'baggage', 'clearance'],
+                category: 'tax',
+                lastAmended: '2023'
+            },
+            {
+                id: 'labour-code',
+                year: 2020,
+                title: 'Industrial Relations Code',
+                icon: 'hard-hat',
+                sections: '103 Sections',
+                extra: '3 Schedules',
+                tags: ['Labour', 'Employment'],
+                keywords: ['section 2', 'section 22', 'trade union', 'strike', 'lockout', 'industrial dispute', 'standing orders', 'retrenchment', 'layoff', 'closure', 'unfair labour practice', 'collective bargaining', 'works committee'],
+                category: 'labour',
+                lastAmended: '2020'
+            },
+            {
+                id: 'wages-code',
+                year: 2019,
+                title: 'Code on Wages',
+                icon: 'wallet',
+                sections: '69 Sections',
+                extra: 'Wage Regulation',
+                tags: ['Labour', 'Wages'],
+                keywords: ['minimum wage', 'payment of wages', 'bonus', 'equal remuneration', 'overtime', 'deduction', 'wage ceiling', 'floor wage'],
+                category: 'labour',
+                lastAmended: '2019'
+            },
+            {
+                id: 'pf',
+                year: 1952,
+                title: 'Employees Provident Funds Act',
+                icon: 'piggy-bank',
+                sections: '21 Sections',
+                extra: '4 Schedules',
+                tags: ['Labour', 'Social Security'],
+                keywords: ['section 2', 'section 6', 'section 7a', 'section 14b', 'epf', 'pf contribution', 'employer contribution', 'employee contribution', 'pension', 'gratuity', 'eps', 'edli', 'pf withdrawal', 'pf transfer'],
+                category: 'labour',
+                lastAmended: '2019'
+            },
+            {
+                id: 'transfer-property',
+                year: 1882,
+                title: 'Transfer of Property Act',
+                icon: 'home',
+                sections: '137 Sections',
+                extra: 'Property Transfer',
+                tags: ['Property', 'Transfer'],
+                keywords: ['section 5', 'section 6', 'section 41', 'section 52', 'section 53', 'section 54', 'section 58', 'section 105', 'section 106', 'sale', 'mortgage', 'lease', 'gift', 'exchange', 'immovable property', 'lis pendens', 'fraudulent transfer', 'actionable claim', 'part performance', 'transfer of ownership'],
+                category: 'property',
+                lastAmended: '2016'
+            },
+            {
+                id: 'registration',
+                year: 1908,
+                title: 'Registration Act',
+                icon: 'file-signature',
+                sections: '90 Sections',
+                extra: 'Document Registration',
+                tags: ['Property', 'Registration'],
+                keywords: ['section 17', 'section 32', 'section 47', 'section 49', 'compulsory registration', 'optional registration', 'document registration', 'sub-registrar', 'stamp duty', 'registration fees', 'time limit for registration'],
+                category: 'property',
+                lastAmended: '2019'
+            },
+            {
+                id: 'easements',
+                year: 1882,
+                title: 'Indian Easements Act',
+                icon: 'map',
+                sections: '64 Sections',
+                extra: 'Easement Rights',
+                tags: ['Property', 'Easements'],
+                keywords: ['section 4', 'section 13', 'section 15', 'easement by prescription', 'easement of necessity', 'right of way', 'light and air', 'dominant heritage', 'servient heritage', 'license'],
+                category: 'property',
+                lastAmended: '1882'
+            },
+            {
+                id: 'rera',
+                year: 2016,
+                title: 'Real Estate (Regulation and Development) Act',
+                icon: 'building-2',
+                sections: '92 Sections',
+                extra: 'Real Estate Regulation',
+                tags: ['Property', 'Real Estate'],
+                keywords: ['section 3', 'section 4', 'section 11', 'section 18', 'section 19', 'real estate project', 'registration', 'promoter', 'allottee', 'carpet area', 'common areas', 'delay compensation', 'rera authority', 'appellate tribunal', 'force majeure'],
+                category: 'property',
+                lastAmended: '2016'
+            },
+            {
+                id: 'motor-vehicles',
+                year: 1988,
+                title: 'Motor Vehicles Act',
+                icon: 'car',
+                sections: '223 Sections',
+                extra: 'Last amended 2019',
+                tags: ['Transport', 'Insurance'],
+                keywords: ['section 3', 'section 140', 'section 163a', 'section 166', 'driving licence', 'registration', 'third party insurance', 'motor accident', 'hit and run', 'mact', 'motor accident claims tribunal', 'no fault liability', 'compensation', 'traffic violation', 'road safety'],
+                category: 'civil',
+                lastAmended: '2019'
+            },
+            {
+                id: 'arbitration',
+                year: 1996,
+                title: 'Arbitration & Conciliation Act',
+                icon: 'users',
+                sections: '86 Sections',
+                extra: 'Last amended 2021',
+                tags: ['ADR', 'Commercial'],
+                keywords: ['section 7', 'section 8', 'section 9', 'section 11', 'section 34', 'section 36', 'section 37', 'arbitration agreement', 'arbitrator', 'arbitral tribunal', 'award', 'interim measures', 'setting aside award', 'enforcement', 'conciliation', 'adr', 'alternative dispute resolution', 'domestic arbitration', 'international commercial arbitration'],
+                category: 'civil',
+                lastAmended: '2021'
+            },
+            {
+                id: 'consumer-protection',
+                year: 2019,
+                title: 'Consumer Protection Act',
+                icon: 'shield-check',
+                sections: '107 Sections',
+                extra: 'Consumer Rights',
+                tags: ['Consumer', 'Protection'],
+                keywords: ['section 2', 'section 18', 'section 34', 'section 35', 'consumer', 'deficiency of service', 'defective goods', 'unfair trade practice', 'misleading advertisement', 'e-commerce', 'consumer dispute', 'district forum', 'state commission', 'national commission', 'consumer rights', 'complaint'],
+                category: 'civil',
+                lastAmended: '2019'
+            },
+            {
+                id: 'rti',
+                year: 2005,
+                title: 'Right to Information Act',
+                icon: 'info',
+                sections: '31 Sections',
+                extra: 'Information Access',
+                tags: ['Constitutional', 'RTI'],
+                keywords: ['section 2', 'section 4', 'section 6', 'section 7', 'section 8', 'section 11', 'section 19', 'public authority', 'pio', 'public information officer', 'cpio', 'appellate authority', 'cic', 'sic', 'central information commission', 'state information commission', 'third party information', 'exemption', 'deemed refusal'],
+                category: 'constitution',
+                lastAmended: '2019'
+            },
+            {
+                id: 'pocso',
+                year: 2012,
+                title: 'POCSO Act',
+                icon: 'baby',
+                sections: '46 Sections',
+                extra: 'Child Protection',
+                tags: ['Criminal', 'Child Protection'],
+                keywords: ['section 3', 'section 4', 'section 5', 'section 6', 'section 7', 'section 19', 'section 29', 'child', 'sexual assault', 'penetrative assault', 'aggravated assault', 'sexual harassment', 'child pornography', 'special court', 'child friendly procedure', 'mandatory reporting', 'in camera trial'],
+                category: 'criminal',
+                lastAmended: '2019'
+            }
+        ];
+
+        // DOM Elements
+        const actsGrid = document.getElementById('acts-grid');
+        const categoryTabs = document.querySelectorAll('.category-tab');
+        const searchInput = document.getElementById('acts-search-input');
+        const searchBtn = document.getElementById('acts-search-btn');
+        const resultsInfo = document.getElementById('results-info');
+        let currentCategory = 'all';
+
+        // Render acts
+        function renderActs(acts) {
+            actsGrid.innerHTML = '';
+
+            if (acts.length === 0) {
+                actsGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px; color: var(--gray-400);">
+                        <i data-lucide="search-x" style="width: 48px; height: 48px; margin-bottom: 16px;"></i>
+                        <h3 style="color: white; margin-bottom: 8px;">No acts found</h3>
+                        <p>Try a different category or search term</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            acts.forEach(act => {
+                const card = document.createElement('div');
+                card.className = 'act-card';
+                card.onclick = () => showActDetail(act.id);
+
+                card.innerHTML = `
+                    <div class="act-icon"><i data-lucide="${act.icon}"></i></div>
+                    <span class="act-year">${act.year}</span>
+                    <h3 class="act-title">${act.title}</h3>
+                    <div class="act-meta">
+                        <span><i data-lucide="file-text"></i> ${act.sections}</span>
+                        <span><i data-lucide="clock"></i> ${act.extra}</span>
+                    </div>
+                    <div class="act-tags">
+                        ${act.tags.map(tag => `<span class="act-tag">${tag}</span>`).join('')}
+                    </div>
+                `;
+
+                actsGrid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Filter acts by category
+        function filterByCategory(category) {
+            currentCategory = category;
+            let filtered = actsDatabase;
+
+            if (category !== 'all') {
+                filtered = actsDatabase.filter(act => act.category === category);
+            }
+
+            // Also apply search if there's a search term
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            if (searchTerm) {
+                filtered = filtered.filter(act => {
+                    if (act.title.toLowerCase().includes(searchTerm)) return true;
+                    if (act.tags.some(tag => tag.toLowerCase().includes(searchTerm))) return true;
+                    if (act.keywords && act.keywords.some(kw => kw.includes(searchTerm))) return true;
+                    if (act.year.toString().includes(searchTerm)) return true;
+                    return false;
+                });
+            }
+
+            updateResultsInfo(filtered.length, category, searchTerm);
+            renderActs(filtered);
+        }
+
+        // Search acts - Enhanced with keyword matching
+        async function searchActs(term) {
+            resultsInfo.innerHTML = 'Searching for official acts...';
+
+            // 1. Filter local database with comprehensive search
+            let localResults = actsDatabase;
+            if (currentCategory !== 'all') {
+                localResults = localResults.filter(act => act.category === currentCategory);
+            }
+            if (term) {
+                const searchTerm = term.toLowerCase().trim();
+                localResults = localResults.filter(act => {
+                    // Search in title
+                    if (act.title.toLowerCase().includes(searchTerm)) return true;
+                    // Search in tags
+                    if (act.tags.some(tag => tag.toLowerCase().includes(searchTerm))) return true;
+                    // Search in keywords (enhanced search)
+                    if (act.keywords && act.keywords.some(kw => kw.includes(searchTerm))) return true;
+                    // Search by year
+                    if (act.year.toString().includes(searchTerm)) return true;
+                    // Search in sections description
+                    if (act.sections.toLowerCase().includes(searchTerm)) return true;
+                    // Search in extra info
+                    if (act.extra.toLowerCase().includes(searchTerm)) return true;
+                    return false;
+                });
+
+                // Sort results by relevance (title match first, then keyword match)
+                localResults.sort((a, b) => {
+                    const aTitle = a.title.toLowerCase().includes(searchTerm) ? 0 : 1;
+                    const bTitle = b.title.toLowerCase().includes(searchTerm) ? 0 : 1;
+                    return aTitle - bTitle;
+                });
+            }
+
+            // 2. Search Real India Code database
+            let realResults = [];
+            if (term && term.length > 3) {
+                try {
+                    realResults = await window.legalDataService.searchBareActs(term);
+                } catch (e) {
+                    console.error('Real search failed:', e);
+                }
+            }
+
+            // Combine and Dedup
+            const seen = new Set(localResults.map(r => r.id));
+            const combined = [...localResults];
+
+            realResults.forEach(r => {
+                if (!seen.has(r.id)) {
+                    combined.push({
+                        ...r,
+                        icon: 'file-text',
+                        sections: 'Official Act',
+                        extra: 'Source: India Code',
+                        tags: [r.category || 'Central Act']
+                    });
+                    seen.add(r.id);
+                }
+            });
+
+            updateResultsInfo(combined.length, currentCategory, term);
+            renderActs(combined);
+        }
+
+        // Update results info
+        function updateResultsInfo(count, category, searchTerm) {
+            const categoryNames = {
+                'all': 'all categories',
+                'constitution': 'Constitution',
+                'criminal': 'Criminal Law',
+                'civil': 'Civil Law',
+                'corporate': 'Corporate Law',
+                'tax': 'Tax Laws',
+                'labour': 'Labour Laws',
+                'property': 'Property Laws'
+            };
+
+            let text = `Showing <strong>${count}</strong> act${count !== 1 ? 's' : ''}`;
+            if (category !== 'all') {
+                text += ` in ${categoryNames[category]}`;
+            }
+            if (searchTerm) {
+                text += ` matching "${searchTerm}"`;
+            }
+
+            resultsInfo.innerHTML = text;
+        }
+
+        // Category tab click handlers
+        categoryTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                categoryTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                const category = tab.dataset.category;
+                filterByCategory(category);
+
+                // Log event
+                if (window.dbService) {
+                    window.dbService.logEvent('bare_acts_category', { category });
+                }
+            });
+        });
+
+        // Search handlers
+        searchBtn.addEventListener('click', () => {
+            searchActs(searchInput.value.trim());
+        });
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchActs(searchInput.value.trim());
+            }
+        });
+
+        // Toggle TOC chapters
+        document.querySelectorAll('.toc-chapter-title').forEach(title => {
+            title.addEventListener('click', () => {
+                title.parentElement.classList.toggle('open');
+            });
+        });
+
+        async function showActDetail(actId) {
+            const listView = document.getElementById('acts-list-view');
+            const detailView = document.getElementById('act-detail-view');
+
+            listView.style.display = 'none';
+            detailView.classList.add('active');
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+
+            // Load act-specific metadata from the database
+            const act = actsDatabase.find(a => a.id === actId);
+            if (act) {
+                const titleEl = document.querySelector('.act-detail-title h2');
+                if (titleEl) titleEl.textContent = act.title;
+
+                const yearEl = document.querySelector('.act-detail-title .act-year');
+                if (yearEl) yearEl.textContent = act.year || '';
+
+                const breadcrumbLast = document.querySelector('.act-breadcrumbs span:last-child');
+                if (breadcrumbLast) breadcrumbLast.textContent = act.title;
+
+                // Set initial TOC search icon
+                lucide.createIcons();
+            }
+
+            // Fetch and render full act content
+            await loadBareAct(actId);
+
+            // Log event
+            if (window.dbService) {
+                window.dbService.logEvent('bare_act_viewed', { actId });
+            }
+        }
+
+        function formatArticleDesc(art) {
+            if (art.Status === 'Omitted') {
+                return `<p style="font-style: italic; color: var(--gray-400);">Omitted by the Constitution.</p>`;
+            }
+
+            let html = '';
+
+            // Handle main description
+            if (art.ArtDesc) {
+                html += `<p>${art.ArtDesc.replace(/\n/g, '<br>')}</p>`;
+            }
+
+            // Handle Clauses
+            if (art.Clauses && art.Clauses.length > 0) {
+                art.Clauses.forEach(cl => {
+                    html += `
+                        <div class="legal-clause">
+                            <span class="clause-num">(${cl.ClauseNo})</span>
+                            <div class="clause-content">
+                                ${cl.ClauseDesc}
+                                ${cl.SubClauses ? `
+                                    <div class="legal-subclauses">
+                                        ${cl.SubClauses.map(sub => `
+                                            <div class="legal-subclause">
+                                                <span class="subclause-num">(${sub.SubClauseNo})</span>
+                                                <div class="subclause-content">${sub.SubClauseDesc}</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Handle Explanations
+            if (art.Explanations && art.Explanations.length > 0) {
+                art.Explanations.forEach(exp => {
+                    html += `
+                        <div class="legal-explanation">
+                            <p style="text-transform: uppercase; font-size: 0.8rem; font-weight: 700; color: var(--primary-400); margin-bottom: 8px; letter-spacing: 1px;">Explanation ${exp.ExplanationNo}</p>
+                            ${exp.Explanation}
+                        </div>
+                    `;
+                });
+            }
+
+            return html || '<p>Official text loading...</p>';
+        }
+
+        /**
+         * Fallback demo data for when India Code API is unavailable
+         */
+        function getDemoActData(actId) {
+            const demoData = {
+                'companies': {
+                    title: 'Companies Act, 2013',
+                    year: 2013,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be called the Companies Act, 2013.\n(2) It extends to the whole of India.\n(3) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Act, unless the context otherwise requires,—\n(1) "abridged prospectus" means a memorandum containing such salient features of a prospectus as may be specified by the Securities and Exchange Board by making regulations in this behalf;\n(2) "accounting standards" means the standards of accounting or any addendum thereto for companies or class of companies referred to in section 133;' },
+                        { ArtNo: '3', Name: 'Formation of company', Desc: '(1) A company may be formed for any lawful purpose by—\n(a) seven or more persons, where the company to be formed is to be a public company;\n(b) two or more persons, where the company to be formed is to be a private company; or\n(c) one person, where the company to be formed is to be One Person Company that is to say, a private company,\nby subscribing their names or his name to a memorandum and complying with the requirements of this Act in respect of registration.' },
+                        { ArtNo: '4', Name: 'Memorandum', Desc: '(1) The memorandum of a company shall state—\n(a) the name of the company with the last word "Limited" in the case of a public limited company, or the last words "Private Limited" in the case of a private limited company;\n(b) the State in which the registered office of the company is to be situate;\n(c) the objects for which the company is proposed to be incorporated;' },
+                        { ArtNo: '5', Name: 'Articles', Desc: '(1) The articles of a company shall contain the regulations for management of the company.\n(2) The articles shall also contain such matters, as may be prescribed.\n(3) The articles may contain provisions for entrenchment.' },
+                        { ArtNo: '6', Name: 'Act to override memorandum, articles, etc.', Desc: 'Save as otherwise expressly provided in this Act—\n(a) the provisions of this Act shall have effect notwithstanding anything to the contrary contained in the memorandum or articles of a company, or in any agreement executed by it, or in any resolution passed by the company in general meeting or by its Board of Directors.' },
+                        { ArtNo: '7', Name: 'Incorporation of company', Desc: '(1) There shall be filed with the Registrar within whose jurisdiction the registered office of a company is proposed to be situated, the following documents and information for registration, namely:—\n(a) the memorandum and articles of the company duly signed by all the subscribers to the memorandum;\n(b) a declaration by an advocate, a chartered accountant, cost accountant or company secretary in practice;' }
+                    ]
+                },
+                'contract': {
+                    title: 'Indian Contract Act, 1872',
+                    year: 1872,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title', Desc: 'This Act may be called the Indian Contract Act, 1872. It extends to the whole of India except the State of Jammu and Kashmir. Nothing herein contained shall affect the provisions of any Statute, Act or Regulation not hereby expressly repealed.' },
+                        { ArtNo: '2', Name: 'Interpretation clause', Desc: 'In this Act the following words and expressions are used in the following senses, unless a contrary intention appears from the context:—\n(a) When one person signifies to another his willingness to do or to abstain from doing anything, with a view to obtaining the assent of that other to such act or abstinence, he is said to make a proposal;\n(b) When the person to whom the proposal is made signifies his assent thereto, the proposal is said to be accepted.' },
+                        { ArtNo: '10', Name: 'What agreements are contracts', Desc: 'All agreements are contracts if they are made by the free consent of parties competent to contract, for a lawful consideration and with a lawful object, and are not hereby expressly declared to be void.' },
+                        { ArtNo: '11', Name: 'Who are competent to contract', Desc: 'Every person is competent to contract who is of the age of majority according to the law to which he is subject, and who is of sound mind and is not disqualified from contracting by any law to which he is subject.' },
+                        { ArtNo: '14', Name: 'Free consent defined', Desc: 'Consent is said to be free when it is not caused by—\n(1) coercion, as defined in section 15, or\n(2) undue influence, as defined in section 16, or\n(3) fraud, as defined in section 17, or\n(4) misrepresentation, as defined in section 18, or\n(5) mistake, subject to the provisions of sections 20, 21 and 22.' },
+                        { ArtNo: '23', Name: 'What considerations and objects are lawful and what not', Desc: 'The consideration or object of an agreement is lawful, unless— it is forbidden by law; or is of such a nature that, if permitted, it would defeat the provisions of any law; or is fraudulent; or involves or implies, injury to the person or property of another; or the Court regards it as immoral, or opposed to public policy.' },
+                        { ArtNo: '73', Name: 'Compensation for loss or damage caused by breach of contract', Desc: 'When a contract has been broken, the party who suffers by such breach is entitled to receive, from the party who has broken the contract, compensation for any loss or damage caused to him thereby.' }
+                    ]
+                },
+                'ipc': {
+                    title: 'Indian Penal Code, 1860',
+                    year: 1860,
+                    articles: [
+                        { ArtNo: '1', Name: 'Title and extent of operation of the Code', Desc: 'This Act shall be called the Indian Penal Code, and shall extend to the whole of India except the State of Jammu and Kashmir.' },
+                        { ArtNo: '34', Name: 'Acts done by several persons in furtherance of common intention', Desc: 'When a criminal act is done by several persons in furtherance of the common intention of all, each of such persons is liable for that act in the same manner as if it were done by him alone.' },
+                        { ArtNo: '299', Name: 'Culpable homicide', Desc: 'Whoever causes death by doing an act with the intention of causing death, or with the intention of causing such bodily injury as is likely to cause death, or with the knowledge that he is likely by such act to cause death, commits the offence of culpable homicide.' },
+                        { ArtNo: '300', Name: 'Murder', Desc: 'Except in the cases hereinafter excepted, culpable homicide is murder, if the act by which the death is caused is done with the intention of causing death, or if it is done with the intention of causing such bodily injury as the offender knows to be likely to cause the death of the person to whom the harm is caused.' },
+                        { ArtNo: '302', Name: 'Punishment for murder', Desc: 'Whoever commits murder shall be punished with death, or imprisonment for life, and shall also be liable to fine.' },
+                        { ArtNo: '304', Name: 'Punishment for culpable homicide not amounting to murder', Desc: 'Whoever commits culpable homicide not amounting to murder shall be punished with imprisonment for life, or imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.' },
+                        { ArtNo: '420', Name: 'Cheating and dishonestly inducing delivery of property', Desc: 'Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person, or to make, alter or destroy the whole or any part of a valuable security, or anything which is signed or sealed, and which is capable of being converted into a valuable security, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.' }
+                    ]
+                },
+                'evidence': {
+                    title: 'Indian Evidence Act, 1872',
+                    year: 1872,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: 'This Act may be called the Indian Evidence Act, 1872. It extends to the whole of India except the State of Jammu and Kashmir and applies to all judicial proceedings in or before any Court.' },
+                        { ArtNo: '3', Name: 'Interpretation clause', Desc: '"Court" includes all Judges and Magistrates, and all persons, except arbitrators, legally authorized to take evidence. "Fact" means and includes— (1) any thing, state of things, or relation of things, capable of being perceived by the senses; (2) any mental condition of which any person is conscious.' },
+                        { ArtNo: '5', Name: 'Evidence may be given of facts in issue and relevant facts', Desc: 'Evidence may be given in any suit or proceeding of the existence or non-existence of every fact in issue and of such other facts as are hereinafter declared to be relevant, and of no others.' },
+                        { ArtNo: '101', Name: 'Burden of proof', Desc: 'Whoever desires any Court to give judgment as to any legal right or liability dependent on the existence of facts which he asserts, must prove that those facts exist. When a person is bound to prove the existence of any fact, it is said that the burden of proof lies on that person.' },
+                        { ArtNo: '114', Name: 'Court may presume existence of certain facts', Desc: 'The Court may presume the existence of any fact which it thinks likely to have happened, regard being had to the common course of natural events, human conduct and public and private business, in their relation to the facts of the particular case.' }
+                    ]
+                },
+                'cpc': {
+                    title: 'Code of Civil Procedure, 1908',
+                    year: 1908,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, commencement and extent', Desc: '(1) This Act may be cited as the Code of Civil Procedure, 1908.\n(2) It shall come into force on the first day of January, 1909.\n(3) It extends to the whole of India except the State of Jammu and Kashmir.' },
+                        { ArtNo: '9', Name: 'Courts to try all civil suits unless barred', Desc: 'The Courts shall (subject to the provisions herein contained) have jurisdiction to try all suits of a civil nature excepting suits of which their cognizance is either expressly or impliedly barred.' },
+                        { ArtNo: '10', Name: 'Stay of suit', Desc: 'No Court shall proceed with the trial of any suit in which the matter in issue is also directly and substantially in issue in a previously instituted suit between the same parties.' },
+                        { ArtNo: '11', Name: 'Res judicata', Desc: 'No Court shall try any suit or issue in which the matter directly and substantially in issue has been directly and substantially in issue in a former suit between the same parties, or between parties under whom they or any of them claim.' }
+                    ]
+                },
+                'ibc': {
+                    title: 'Insolvency and Bankruptcy Code, 2016',
+                    year: 2016,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Code may be called the Insolvency and Bankruptcy Code, 2016.\n(2) It extends to the whole of India.\n(3) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint.' },
+                        { ArtNo: '3', Name: 'Definitions', Desc: 'In this Code, unless the context otherwise requires,—\n(1) "Board" means the Insolvency and Bankruptcy Board of India established under sub-section (1) of section 188;\n(2) "claim" means a right to payment, whether or not such right is reduced to judgment, fixed, disputed, undisputed, legal, equitable, secured or unsecured;' },
+                        { ArtNo: '4', Name: 'Application of this Part', Desc: '(1) This Part shall apply to matters relating to the insolvency and liquidation of corporate debtors where the minimum amount of the default is one lakh rupees.' },
+                        { ArtNo: '5', Name: 'Definitions (Part II)', Desc: 'In this Part, unless the context otherwise requires,—\n(1) "Committee of Creditors" means the committee of creditors as referred to under sub-section (1) of section 21;\n(2) "corporate applicant" means a corporate debtor or a member or partner of the corporate debtor who is authorised to make an application.' },
+                        { ArtNo: '7', Name: 'Initiation of corporate insolvency resolution process by financial creditor', Desc: '(1) A financial creditor either by itself or jointly with other financial creditors, or any other person on behalf of the financial creditor, may file an application for initiating corporate insolvency resolution process against a corporate debtor before the Adjudicating Authority.' },
+                        { ArtNo: '9', Name: 'Application for initiation of corporate insolvency resolution process by operational creditor', Desc: '(1) After the expiry of the period of ten days from the date of delivery of the notice or invoice demanding payment under sub-section (1) of section 8, if the operational creditor does not receive payment from the corporate debtor or notice of the dispute under sub-section (2) of section 8.' },
+                        { ArtNo: '14', Name: 'Moratorium', Desc: '(1) Subject to provisions of sub-sections (2) and (3), on the insolvency commencement date, the Adjudicating Authority shall by order declare moratorium for prohibiting all of the following, namely:— (a) the institution of suits or continuation of pending suits.' }
+                    ]
+                },
+                'sebi': {
+                    title: 'Securities and Exchange Board of India Act, 1992',
+                    year: 1992,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be called the Securities and Exchange Board of India Act, 1992.\n(2) It extends to the whole of India.\n(3) It shall be deemed to have come into force on the 30th day of January, 1992.' },
+                        { ArtNo: '3', Name: 'Establishment of Board', Desc: '(1) There shall be constituted a Board by the name of the Securities and Exchange Board of India to exercise the powers conferred on, and to perform the functions assigned to, it under this Act.' },
+                        { ArtNo: '11', Name: 'Functions of the Board', Desc: '(1) Subject to the provisions of this Act, it shall be the duty of the Board to protect the interests of investors in securities and to promote the development of, and to regulate the securities market.' },
+                        { ArtNo: '15', Name: 'Power of Board to make regulations', Desc: '(1) The Board may, by notification, make regulations consistent with this Act and the rules made thereunder to carry out the purposes of this Act.' }
+                    ]
+                },
+                'llp': {
+                    title: 'Limited Liability Partnership Act, 2008',
+                    year: 2008,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be called the Limited Liability Partnership Act, 2008.\n(2) It extends to the whole of India.\n(3) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Act, unless the context otherwise requires,—\n(a) "body corporate" does not include a corporation sole, co-operative society or any other body corporate as may be notified by the Central Government;\n(b) "business" includes every trade, profession, service and occupation.' },
+                        { ArtNo: '3', Name: 'Limited liability partnership', Desc: '(1) A limited liability partnership is a body corporate formed and incorporated under this Act and is a legal entity separate from that of its partners.' },
+                        { ArtNo: '5', Name: 'Partners', Desc: 'Any individual or body corporate may be a partner in a limited liability partnership: Provided that an individual shall not be capable of becoming a partner of a limited liability partnership, if he is of unsound mind.' }
+                    ]
+                },
+                'income-tax': {
+                    title: 'Income Tax Act, 1961',
+                    year: 1961,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be cited as the Income-tax Act, 1961.\n(2) It extends to the whole of India.\n(3) Save as otherwise provided in this Act, it shall come into force on the 1st day of April, 1962.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Act, unless the context otherwise requires,—\n(1) "advance tax" means the advance tax payable in accordance with the provisions of Chapter XVII-C;\n(2) "agricultural income" means— (a) any rent or revenue derived from land which is situated in India and is used for agricultural purposes.' },
+                        { ArtNo: '4', Name: 'Charge of income-tax', Desc: '(1) Where any Central Act enacts that income-tax shall be charged for any assessment year at any rate or rates, income-tax at that rate or those rates shall be charged for that year in accordance with, and subject to the provisions of, this Act.' },
+                        { ArtNo: '10', Name: 'Incomes not included in total income', Desc: 'In computing the total income of a previous year of any person, any income falling within any of the following clauses shall not be included—' },
+                        { ArtNo: '80C', Name: 'Deduction in respect of life insurance premia, etc.', Desc: '(1) In computing the total income of an assessee, being an individual or a Hindu undivided family, there shall be deducted, in accordance with and subject to the provisions of this section, the whole of the amount paid or deposited in the previous year.' }
+                    ]
+                },
+                'gst': {
+                    title: 'Central Goods and Services Tax Act, 2017',
+                    year: 2017,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be called the Central Goods and Services Tax Act, 2017.\n(2) It extends to the whole of India except the State of Jammu and Kashmir.\n(3) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Act, unless the context otherwise requires,—\n(1) "actionable claim" shall have the same meaning as assigned to it in section 3 of the Transfer of Property Act, 1882;\n(2) "address of delivery" means the address of the recipient of goods or services.' },
+                        { ArtNo: '7', Name: 'Scope of supply', Desc: '(1) For the purposes of this Act, the expression "supply" includes— (a) all forms of supply of goods or services or both such as sale, transfer, barter, exchange, licence, rental, lease or disposal made or agreed to be made for a consideration by a person in the course or furtherance of business.' },
+                        { ArtNo: '9', Name: 'Levy and collection', Desc: '(1) Subject to the provisions of sub-section (2), there shall be levied a tax called the central goods and services tax on all intra-State supplies of goods or services or both.' }
+                    ]
+                },
+                'ndps': {
+                    title: 'Narcotic Drugs and Psychotropic Substances Act, 1985',
+                    year: 1985,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent, commencement and application', Desc: '(1) This Act may be called the Narcotic Drugs and Psychotropic Substances Act, 1985.\n(2) It extends to the whole of India.\n(3) It shall come into force on such date as the Central Government may, by notification, appoint.' },
+                        { ArtNo: '8', Name: 'Prohibition of certain operations', Desc: 'No person shall— (a) cultivate any coca plant or gather any portion of coca plant; or (b) cultivate the opium poppy or any cannabis plant; or (c) produce, manufacture, possess, sell, purchase, transport, warehouse, use, consume, import inter-State, export inter-State, import into India, export from India or tranship any narcotic drug or psychotropic substance.' },
+                        { ArtNo: '20', Name: 'Punishment for contravention in relation to cannabis plant and cannabis', Desc: 'Whoever, in contravention of any provision of this Act or any rule or order made or condition of licence granted thereunder,— (a) cultivates any cannabis plant; shall be punishable with rigorous imprisonment for a term which shall not be less than ten years.' },
+                        { ArtNo: '21', Name: 'Punishment for contravention in relation to manufactured drugs and preparations', Desc: 'Whoever, in contravention of any provision of this Act or any rule or order made or condition of licence granted thereunder, manufactures, possesses, sells, purchases, transports, imports inter-State, exports inter-State or uses any manufactured drug or any preparation.' }
+                    ]
+                },
+                'it-act': {
+                    title: 'Information Technology Act, 2000',
+                    year: 2000,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent, commencement and application', Desc: '(1) This Act may be called the Information Technology Act, 2000.\n(2) It shall extend to the whole of India and, save as otherwise provided in this Act, it applies also to any offence or contravention thereunder committed outside India by any person.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: '(1) In this Act, unless the context otherwise requires,—\n(a) "access" with its grammatical variations and cognate expressions means gaining entry into, instructing or communicating with the logical, arithmetical, or memory function resources of a computer, computer system or computer network.' },
+                        { ArtNo: '43', Name: 'Penalty and compensation for damage to computer, computer system, etc.', Desc: 'If any person without permission of the owner or any other person who is in charge of a computer, computer system or computer network,— (a) accesses or secures access to such computer, computer system or computer network.' },
+                        { ArtNo: '66', Name: 'Computer related offences', Desc: 'If any person, dishonestly or fraudulently, does any act referred to in section 43, he shall be punishable with imprisonment for a term which may extend to three years or with fine which may extend to five lakh rupees or with both.' },
+                        { ArtNo: '66A', Name: '[Omitted]', Desc: '[Omitted by Supreme Court in Shreya Singhal v. Union of India (2015)]' }
+                    ]
+                },
+                'motor-vehicles': {
+                    title: 'Motor Vehicles Act, 1988',
+                    year: 1988,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be called the Motor Vehicles Act, 1988.\n(2) It extends to the whole of India.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Act, unless the context otherwise requires,—\n(1) "accessories" in relation to a vehicle, includes any fitting or attachment not essential to the efficiency of the vehicle for the purposes for which it was manufactured.' },
+                        { ArtNo: '3', Name: 'Necessity for driving licence', Desc: '(1) No person shall drive a motor vehicle in any public place unless he holds an effective driving licence issued to him authorising him to drive the vehicle.' },
+                        { ArtNo: '140', Name: 'Liability to pay compensation in certain cases on the principle of no fault', Desc: '(1) Where death or permanent disablement of any person has resulted from an accident arising out of the use of a motor vehicle or motor vehicles, the owner of the vehicle shall, or, as the case may be, the owners of the vehicles shall, jointly and severally, be liable to pay compensation.' }
+                    ]
+                },
+                'specific-relief': {
+                    title: 'Specific Relief Act, 1963',
+                    year: 1963,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title and commencement', Desc: '(1) This Act may be called the Specific Relief Act, 1963.\n(2) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint.' },
+                        { ArtNo: '5', Name: 'Recovery of specific immovable property', Desc: 'A person entitled to the possession of specific immovable property may recover it in the manner provided in the Code of Civil Procedure, 1908.' },
+                        { ArtNo: '10', Name: 'Cases in which specific performance of contract enforceable', Desc: 'The specific performance of a contract shall be enforced by the court subject to the provisions contained in sub-section (2) of section 11, section 14 and section 16.' },
+                        { ArtNo: '14', Name: 'Contracts not specifically enforceable', Desc: 'The following contracts cannot be specifically enforced, namely:— (a) a contract for the non-performance of which compensation in money is an adequate relief.' }
+                    ]
+                },
+                'limitation': {
+                    title: 'Limitation Act, 1963',
+                    year: 1963,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be called the Limitation Act, 1963.\n(2) It extends to the whole of India except the State of Jammu and Kashmir.\n(3) It shall come into force on the 1st day of January, 1964.' },
+                        { ArtNo: '3', Name: 'Bar of limitation', Desc: '(1) Subject to the provisions contained in sections 4 to 24 (inclusive), every suit instituted, appeal preferred, and application made after the prescribed period shall be dismissed, although limitation has not been set up as a defence.' },
+                        { ArtNo: '5', Name: 'Extension of prescribed period in certain cases', Desc: 'Any appeal or any application, other than an application under any of the provisions of Order XXI of the Code of Civil Procedure, 1908, may be admitted after the prescribed period, if the appellant or the applicant satisfies the court that he had sufficient cause for not preferring the appeal or making the application within such period.' }
+                    ]
+                },
+                'bnss': {
+                    title: 'Bharatiya Nagarik Suraksha Sanhita, 2023',
+                    year: 2023,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Sanhita may be called the Bharatiya Nagarik Suraksha Sanhita, 2023.\n(2) It extends to the whole of India except the State of Jammu and Kashmir.\n(3) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Sanhita, unless the context otherwise requires,—\n(a) "bailable offence" means an offence which is shown as bailable in the First Schedule, or which is made bailable by any other law for the time being in force.' },
+                        { ArtNo: '35', Name: 'Arrest how made', Desc: '(1) In making an arrest the police officer or other person making the same shall actually touch or confine the body of the person to be arrested, unless there be a submission to the custody by word or action.' }
+                    ]
+                },
+                'bns': {
+                    title: 'Bharatiya Nyaya Sanhita, 2023',
+                    year: 2023,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Sanhita may be called the Bharatiya Nyaya Sanhita, 2023.\n(2) It shall extend to the whole of India except the State of Jammu and Kashmir.\n(3) It shall come into force on such date as the Central Government may, by notification, appoint.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Sanhita, unless the context otherwise requires,—\n(a) "act" denotes as well a series of acts as a single act;\n(b) "animal" means any living creature, other than a human being.' },
+                        { ArtNo: '100', Name: 'Culpable homicide', Desc: 'Whoever causes death by doing an act with the intention of causing death, or with the intention of causing such bodily injury as is likely to cause death, or with the knowledge that he is likely by such act to cause death, commits the offence of culpable homicide.' },
+                        { ArtNo: '101', Name: 'Murder', Desc: 'Except in the cases hereinafter excepted, culpable homicide is murder,— (a) if the act by which the death is caused is done with the intention of causing death.' }
+                    ]
+                },
+                'bsa': {
+                    title: 'Bharatiya Sakshya Adhiniyam, 2023',
+                    year: 2023,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Adhiniyam may be called the Bharatiya Sakshya Adhiniyam, 2023.\n(2) It extends to the whole of India except the State of Jammu and Kashmir.\n(3) It shall come into force on such date as the Central Government may, by notification, appoint.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Adhiniyam, unless the context otherwise requires,—\n(a) "Court" includes all Judges and Magistrates, and all persons, except arbitrators, legally authorised to take evidence.' },
+                        { ArtNo: '4', Name: 'Evidence may be given of facts in issue and relevant facts', Desc: 'Evidence may be given in any suit or proceeding of the existence or non-existence of every fact in issue and of such other facts as are hereinafter declared to be relevant.' }
+                    ]
+                },
+                'pocso': {
+                    title: 'Protection of Children from Sexual Offences Act, 2012',
+                    year: 2012,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be called the Protection of Children from Sexual Offences Act, 2012.\n(2) It extends to the whole of India.\n(3) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Act, unless the context otherwise requires,—\n(a) "aggravated penetrative sexual assault" means penetrative sexual assault committed under the circumstances specified in section 5;\n(b) "child" means any person below the age of eighteen years.' },
+                        { ArtNo: '3', Name: 'Penetrative sexual assault', Desc: 'A person is said to commit "penetrative sexual assault" if— (a) he penetrates his penis, to any extent, into the vagina, mouth, urethra or anus of a child or makes the child to do so with him or any other person.' },
+                        { ArtNo: '4', Name: 'Punishment for penetrative sexual assault', Desc: 'Whoever commits penetrative sexual assault shall be punished with imprisonment of either description for a term which shall not be less than ten years but which may extend to imprisonment for life, and shall also be liable to fine.' }
+                    ]
+                },
+                'rti': {
+                    title: 'Right to Information Act, 2005',
+                    year: 2005,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent and commencement', Desc: '(1) This Act may be called the Right to Information Act, 2005.\n(2) It extends to the whole of India except the State of Jammu and Kashmir.\n(3) The provisions of sub-section (1) of section 4, sub-sections (1) and (2) of section 5, sections 12, 13, 15, 16, 24, 27 and 28 shall come into force at once.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Act, unless the context otherwise requires,—\n(a) "appropriate Government" means in relation to a public authority which is established, constituted, owned, controlled or substantially financed by funds provided directly or indirectly by the Central Government, the Central Government;\n(b) "Central Information Commission" means the Central Information Commission constituted under sub-section (1) of section 12;' },
+                        { ArtNo: '3', Name: 'Right to information', Desc: 'Subject to the provisions of this Act, all citizens shall have the right to information.' },
+                        { ArtNo: '4', Name: 'Obligations of public authorities', Desc: '(1) Every public authority shall—\n(a) maintain all its records duly catalogued and indexed in a manner and the form which facilitates the right to information under this Act;\n(b) publish within one hundred and twenty days from the enactment of this Act various particulars.' },
+                        { ArtNo: '6', Name: 'Request for obtaining information', Desc: '(1) A person, who desires to obtain any information under this Act, shall make a request in writing or through electronic means in English or Hindi or in the official language of the area in which the application is being made, accompanying such fee as may be prescribed.' },
+                        { ArtNo: '7', Name: 'Disposal of request', Desc: '(1) Subject to the proviso to sub-section (2) of section 5 or the proviso to sub-section (3) of section 6, the Central Public Information Officer or State Public Information Officer, as the case may be, on receipt of a request under section 6 shall, as expeditiously as possible, and in any case within thirty days of the receipt of the request.' },
+                        { ArtNo: '8', Name: 'Exemption from disclosure of information', Desc: '(1) Notwithstanding anything contained in this Act, there shall be no obligation to give any citizen,—\n(a) information, disclosure of which would prejudicially affect the sovereignty and integrity of India, the security, strategic, scientific or economic interests of the State;\n(b) information which has been expressly forbidden to be published by any court of law or tribunal.' },
+                        { ArtNo: '19', Name: 'Appeal', Desc: '(1) Any person who, does not receive a decision within the time specified in sub-section (1) or clause (a) of sub-section (3) of section 7, or is aggrieved by a decision of the Central Public Information Officer or State Public Information Officer, may within thirty days from the expiry of such period or from the receipt of such a decision prefer an appeal to such officer who is senior in rank to the Central Public Information Officer.' }
+                    ]
+                },
+                'consumer-protection': {
+                    title: 'Consumer Protection Act, 2019',
+                    year: 2019,
+                    articles: [
+                        { ArtNo: '1', Name: 'Short title, extent, commencement and application', Desc: '(1) This Act may be called the Consumer Protection Act, 2019.\n(2) It extends to the whole of India except the State of Jammu and Kashmir.\n(3) It shall come into force on such date as the Central Government may, by notification, appoint.' },
+                        { ArtNo: '2', Name: 'Definitions', Desc: 'In this Act, unless the context otherwise requires,—\n(1) "advertisement" means any audio or visual publicity, representation, endorsement or pronouncement made by means of light, sound, smoke, gas, print, electronic media, internet or website.\n(2) "complainant" means— (i) a consumer; or (ii) any voluntary consumer association registered under any law.' },
+                        { ArtNo: '9', Name: 'Consumer rights', Desc: 'The Central Government shall have the following rights of consumers, namely:—\n(a) the right to be protected against the marketing of goods, products or services which are hazardous to life and property;\n(b) the right to be informed about the quality, quantity, potency, purity, standard and price of goods, products or services;\n(c) the right to be heard and to be assured that consumer interests will receive due consideration.' },
+                        { ArtNo: '34', Name: 'Jurisdiction of District Commission', Desc: '(1) Subject to the other provisions of this Act, the District Commission shall have jurisdiction to entertain complaints where the value of the goods or services paid as consideration, does not exceed one crore rupees.' },
+                        { ArtNo: '47', Name: 'Jurisdiction of State Commission', Desc: 'Subject to the other provisions of this Act, the State Commission shall have jurisdiction— (a) to entertain— (i) complaints where the value of the goods or services paid as consideration, exceeds one crore rupees but does not exceed ten crore rupees.' }
+                    ]
+                },
+                'arbitration': {
+                    title: 'Arbitration and Conciliation Act, 1996',
+                    year: 1996,
+                    articles: [
+                        { ArtNo: '2', Name: 'Definitions', Desc: '(1) In this Part, unless the context otherwise requires,—\n(a) "arbitration" means any arbitration whether or not administered by a permanent arbitral institution;\n(b) "arbitration agreement" means an agreement referred to in section 7;\n(c) "arbitral award" includes an interim award.' },
+                        { ArtNo: '7', Name: 'Arbitration agreement', Desc: '(1) In this Part, "arbitration agreement" means an agreement by the parties to submit to arbitration all or certain disputes which have arisen or which may arise between them in respect of a defined legal relationship, whether contractual or not.\n(2) An arbitration agreement may be in the form of an arbitration clause in a contract or in the form of a separate agreement.' },
+                        { ArtNo: '8', Name: 'Power to refer parties to arbitration where there is an arbitration agreement', Desc: '(1) A judicial authority before which an action is brought in a matter which is the subject of an arbitration agreement shall, if a party so applies not later than when submitting his first statement on the substance of the dispute, refer the parties to arbitration.' },
+                        { ArtNo: '9', Name: 'Interim measures, etc., by Court', Desc: '(1) A party may, before or during arbitral proceedings or at any time after the making of the arbitral award but before it is enforced in accordance with section 36, apply to a Court— (i) for the appointment of a guardian for a minor.' },
+                        { ArtNo: '11', Name: 'Appointment of arbitrators', Desc: '(1) A person of any nationality may be an arbitrator, unless otherwise agreed by the parties.\n(2) Subject to sub-section (6), the parties are free to agree on a procedure for appointing the arbitrator or arbitrators.' },
+                        { ArtNo: '34', Name: 'Application for setting aside arbitral award', Desc: '(1) Recourse to a Court against an arbitral award may be made only by an application for setting aside such award in accordance with sub-section (2) and sub-section (3).\n(2) An arbitral award may be set aside by the Court only if— (a) the party making the application furnishes proof that there was incapacity of parties.' },
+                        { ArtNo: '36', Name: 'Enforcement', Desc: 'Where the Court is satisfied that the arbitral award is enforceable under this Part, the award shall be enforced as if it were a decree of the Court.' }
+                    ]
+                },
+                'transfer-property': {
+                    title: 'Transfer of Property Act, 1882',
+                    year: 1882,
+                    articles: [
+                        { ArtNo: '5', Name: '"Transfer of property" defined', Desc: 'In the following sections "transfer of property" means an act by which a living person conveys property, in present or in future, to one or more other living persons, or to himself, or to himself and one or more other living persons.' },
+                        { ArtNo: '6', Name: 'What may be transferred', Desc: 'Property of any kind may be transferred, except as otherwise provided by this Act or by any other law for the time being in force.' },
+                        { ArtNo: '52', Name: 'Transfer of property pending suit relating thereto (Lis Pendens)', Desc: 'During the pendency in any Court having authority within the limits of India of any suit or proceeding which is not collusive, and in which any right to immoveable property is directly and specifically in question, the property cannot be transferred or otherwise dealt with by any party to the suit or proceeding.' },
+                        { ArtNo: '53', Name: 'Fraudulent transfer', Desc: 'Every transfer of immoveable property made with intent to defeat or delay the creditors of the transferor shall be voidable at the option of any creditor so defeated or delayed.' },
+                        { ArtNo: '54', Name: 'Sale defined', Desc: '"Sale" is a transfer of ownership in exchange for a price paid or promised or part-paid and part-promised.' },
+                        { ArtNo: '58', Name: 'Mortgage defined', Desc: '(a) A "mortgage" is the transfer of an interest in specific immoveable property for the purpose of securing the payment of money advanced or to be advanced by way of loan, an existing or future debt, or the performance of an engagement.' },
+                        { ArtNo: '105', Name: 'Lease defined', Desc: 'A lease of immoveable property is a transfer of a right to enjoy such property, made for a certain time, express or implied, or in perpetuity, in consideration of a price paid or promised, or of money, a share of crops, service or any other thing of value, to be rendered periodically or on specified occasions to the transferor.' },
+                        { ArtNo: '106', Name: 'Duration of certain leases in absence of written contract or local usage', Desc: 'In the absence of a contract or local law or usage to the contrary, a lease of immoveable property for agricultural or manufacturing purposes shall be deemed to be a lease from year to year.' }
+                    ]
+                },
+                'registration': {
+                    title: 'Registration Act, 1908',
+                    year: 1908,
+                    articles: [
+                        { ArtNo: '17', Name: 'Documents of which registration is compulsory', Desc: '(1) The following documents shall be registered, if the property to which they relate is situate in a district in which, and if they have been executed on or after the date on which, Act No. XVI of 1864, or the Indian Registration Act, 1866 or the Indian Registration Act, 1871, or the Indian Registration Act, 1877, or this Act came or comes into force.' },
+                        { ArtNo: '18', Name: 'Documents of which registration is optional', Desc: 'Any of the following documents may be registered under this Act, namely—\n(a) instruments (other than instruments of gift and wills) which purport or operate to create, declare, assign, limit or extinguish, whether in present or in future, any right, title or interest, whether vested or contingent, of the value of one hundred rupees and upwards.' },
+                        { ArtNo: '32', Name: 'Persons to present documents for registration', Desc: 'Except in the cases mentioned in sections 31, 88 and 89, every document to be registered under this Act, whether such registration be compulsory or optional, shall be presented at the proper registration-office.' },
+                        { ArtNo: '47', Name: 'Time from which registered document operates', Desc: 'A registered document shall operate from the time from which it would have commenced to operate if no registration thereof had been required or made, and not from the time of its registration.' },
+                        { ArtNo: '49', Name: 'Effect of non-registration of documents required to be registered', Desc: 'No document required by section 17 or by any provision of the Transfer of Property Act, 1882, to be registered shall—\n(a) affect any immovable property comprised therein, or\n(b) confer any power to adopt, or\n(c) be received as evidence of any transaction affecting such property or conferring such power, unless it has been registered.' }
+                    ]
+                }
+            };
+
+
+            return demoData[actId] || null;
+        }
+
+        /**
+         * Generic parser/renderer for any Bare Act
+         */
+        async function loadBareAct(actId) {
+            try {
+                const detailContainer = document.querySelector('.act-sections-content');
+                const tocContainer = document.querySelector('.toc-list');
+                const metaContainer = document.querySelector('.act-detail-meta');
+
+                // Show loading states
+                detailContainer.innerHTML = `
+                    <div class="loading-container" style="text-align: center; padding: 100px 0;">
+                        <div class="loading-spinner"></div>
+                        <p style="margin-top: 16px; color: var(--gray-400);">Fetching official legislative record...</p>
+                    </div>
+                `;
+                tocContainer.innerHTML = '<div style="padding: 20px; color: var(--gray-500); font-size: 0.8rem;">Indexing provisions...</div>';
+
+                // Fetch data
+                let actData;
+                if (actId === 'constitution') {
+                    actData = await window.legalDataService.fetchConstitution();
+                } else {
+                    actData = await window.legalDataService.fetchBareAct(actId);
+                }
+
+                currentActData = actData; // For PDF export
+
+                // Fallback demo data if API fails
+                if (!actData || !actData.articles || actData.articles.length === 0) {
+                    const fallbackData = getDemoActData(actId);
+                    if (fallbackData) {
+                        actData = fallbackData;
+                        currentActData = actData;
+                    } else {
+                        throw new Error('Incomplete act data');
+                    }
+                }
+
+                // 1. Update Header & Meta
+                document.querySelector('.act-detail-title h2').textContent = actData.title || 'Official Act';
+
+                const enacted = actData.year ? `Enacted: ${actData.year}` : 'Date: N/A';
+                metaContainer.innerHTML = `
+                    <div class="meta-item"><i data-lucide="calendar"></i> ${enacted}</div>
+                    <div class="meta-item"><i data-lucide="file-text"></i> ${actData.articles.length} Provisions</div>
+                    <div class="meta-item"><i data-lucide="database"></i> Source: India Code</div>
+                `;
+
+                // 2. Update TOC
+                let tocHTML = '';
+
+                // Special case for Constitution Preamble
+                if (actId === 'constitution') {
+                    tocHTML += `
+                        <div class="toc-chapter open" style="margin-bottom: 20px;">
+                            <div class="toc-section" onclick="scrollToArticle('preamble')" style="padding-left: 0; font-weight: 700; color: white;">
+                                <i data-lucide="file-text" style="width: 14px; height: 14px; margin-right: 8px; vertical-align: middle;"></i>
+                                PREAMBLE
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Group articles by parts/chapters if they exist
+                if (actData.parts && actData.parts.length > 0) {
+                    actData.parts.forEach(part => {
+                        const partArts = actData.articles.filter(art => part.Articles && part.Articles.includes(art.ArtNo));
+                        if (partArts.length === 0) return;
+
+                        tocHTML += `
+                            <div class="toc-chapter">
+                                <div class="toc-chapter-title">
+                                    <span>${part.PartNo ? `Part ${part.PartNo}: ` : ''}${part.Name}</span>
+                                    <i data-lucide="chevron-down"></i>
+                                </div>
+                                <div class="toc-sections">
+                                    ${partArts.map(art => `
+                                        <div class="toc-section" onclick="scrollToArticle('${art.ArtNo}')">
+                                            ${actId === 'constitution' ? 'Article' : 'Section'} ${art.ArtNo}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    // Flattened list if no parts
+                    tocHTML += `
+                        <div class="toc-chapter open">
+                            <div class="toc-sections" style="padding-left: 0;">
+                                ${actData.articles.map(art => `
+                                    <div class="toc-section" onclick="scrollToArticle('${art.ArtNo}')">
+                                        ${actId === 'constitution' ? 'Article' : 'Section'} ${art.ArtNo} - ${art.Name || ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                tocContainer.innerHTML = tocHTML;
+
+                // 3. Update Main Content
+                let contentHTML = '';
+
+                // Preamble for Constitution
+                if (actId === 'constitution') {
+                    contentHTML += `
+                        <div class="section-item" id="preamble">
+                            <div class="section-header">
+                                <div class="section-meta-tags">
+                                    <span class="act-tag" style="background: var(--primary-light); color: var(--primary-400); border-color: var(--primary-light); cursor: default;">PREAMBLE</span>
+                                </div>
+                                <div class="section-actions">
+                                    <button class="section-action-btn" onclick="toggleBookmark(event, 'Preamble', 'section')"><i data-lucide="bookmark"></i> <span>Bookmark</span></button>
+                                    <button class="section-action-btn" onclick="handleShare('Preamble - Constitution of India', 'The Preamble to the Constitution of India')"><i data-lucide="share-2"></i> Share</button>
+                                </div>
+                            </div>
+                            <h3 class="section-title">THE CONSTITUTION OF INDIA</h3>
+                            <div class="section-content">
+                                <div class="legal-text-body" style="text-align: justify; font-size: 1.1rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                                    <p style="text-indent: 0; text-align: center; margin-bottom: 20px; font-weight: 700; color: white;">PREAMBLE</p>
+                                    <p style="line-height: 2; font-style: normal; color: var(--gray-100);">
+                                        WE, THE PEOPLE OF INDIA, having solemnly resolved to constitute India into a SOVEREIGN SOCIALIST SECULAR DEMOCRATIC REPUBLIC and to secure to all its citizens:
+                                    </p>
+                                    <p style="line-height: 2; font-style: normal; color: var(--gray-100); padding-left: 20px;">
+                                        JUSTICE, social, economic and political;<br>
+                                        LIBERTY of thought, expression, belief, faith and worship;<br>
+                                        EQUALITY of status and of opportunity;<br>
+                                        and to promote among them all<br>
+                                        FRATERNITY assuring the dignity of the individual and the unity and integrity of the Nation;
+                                    </p>
+                                    <p style="line-height: 2; font-style: normal; color: var(--gray-100); margin-top: 20px;">
+                                        IN OUR CONSTITUENT ASSEMBLY this twenty-sixth day of November, 1949, do HEREBY ADOPT, ENACT AND GIVE TO OURSELVES THIS CONSTITUTION.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Provisions
+                actData.articles.forEach(art => {
+                    if (art.ArtNo === "0" || (art.Name && art.Name.toLowerCase().includes('preamble'))) return;
+
+                    const prefix = actId === 'constitution' ? 'Article' : 'Section';
+                    const displayTitle = `${prefix} ${art.ArtNo}${art.Name ? ` – ${art.Name}` : ''}`;
+                    const part = actData.parts ? actData.parts.find(p => p.Articles && p.Articles.includes(art.ArtNo)) : null;
+                    const partMeta = part ? `${part.PartNo ? `Part ${part.PartNo}: ` : ''}${part.Name}` : '';
+
+                    // Determine statutory status
+                    let statusBadge = '';
+                    let statusClass = '';
+                    const artName = (art.Name || '').toLowerCase();
+                    const artDesc = (art.Desc || '').toLowerCase();
+
+                    if (artName.includes('omitted') || artName.includes('repealed') || artDesc.includes('[omitted]') || artDesc.includes('[repealed]')) {
+                        statusBadge = '<span class="status-badge status-omitted"><i data-lucide="x-circle"></i> Omitted/Repealed</span>';
+                        statusClass = 'section-omitted';
+                    } else if (art.AmendedBy || artDesc.includes('substituted') || artDesc.includes('inserted') || artDesc.includes('amended')) {
+                        statusBadge = `<span class="status-badge status-amended"><i data-lucide="edit-3"></i> Amended${art.AmendedBy ? ` (${art.AmendedBy})` : ''}</span>`;
+                        statusClass = 'section-amended';
+                    } else {
+                        statusBadge = '<span class="status-badge status-inforce"><i data-lucide="check-circle"></i> In Force (Original)</span>';
+                        statusClass = 'section-inforce';
+                    }
+
+                    contentHTML += `
+                        <div class="section-item ${statusClass}" id="art-${art.ArtNo}">
+                            <div class="section-header">
+                                <div class="section-meta-tags">
+                                    ${statusBadge}
+                                    ${partMeta ? `<span class="act-tag" style="background: rgba(79, 70, 229, 0.1); color: var(--primary-400); border-color: rgba(79, 70, 229, 0.2);">${partMeta}</span>` : ''}
+                                    ${art.SubHeading ? `<span class="act-tag">${art.SubHeading}</span>` : ''}
+                                </div>
+                                <div class="section-actions">
+                                    <button class="section-action-btn" data-article-id="${art.ArtNo}" onclick="toggleBookmark(event, '${displayTitle}', 'section')">
+                                        <i data-lucide="bookmark"></i> <span>Bookmark</span>
+                                    </button>
+                                    <button class="section-action-btn" onclick="handleShare('${displayTitle}', '${prefix} ${art.ArtNo} of ${actData.title}')">
+                                        <i data-lucide="share-2"></i> Share
+                                    </button>
+                                </div>
+                            </div>
+                            <h3 class="section-title">${displayTitle}</h3>
+                            <div class="section-source">
+                                <i data-lucide="info"></i>
+                                <span>Source: India Code | Text as per official record</span>
+                            </div>
+                            <div class="section-content">
+                                <div class="legal-text-body">
+                                    ${formatArticleDesc(art)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                detailContainer.innerHTML = contentHTML;
+                lucide.createIcons();
+                initTOCListeners();
+
+                // 4. Initialize Local Feature Handlers
+                const bookmarks = await dbService.getBookmarks();
+                document.querySelectorAll('.section-item').forEach(item => {
+                    const btn = item.querySelector('.section-action-btn');
+                    const titleEl = item.querySelector('.section-title');
+                    if (btn && titleEl && bookmarks.some(b => b.title === titleEl.textContent.trim())) {
+                        btn.classList.add('active');
+                        btn.style.color = 'var(--primary-400)';
+                        if (btn.querySelector('span')) btn.querySelector('span').textContent = 'Bookmarked';
+                        const icon = btn.querySelector('i');
+                        if (icon) icon.setAttribute('data-lucide', 'bookmark-check');
+                    }
+                });
+
+                // TOC Search listener
+                const tocSearchInput = document.querySelector('.toc-search input');
+                if (tocSearchInput) {
+                    tocSearchInput.addEventListener('input', (e) => {
+                        const term = e.target.value.toLowerCase();
+
+                        // Filter TOC items
+                        document.querySelectorAll('.toc-section').forEach(item => {
+                            const text = item.textContent.toLowerCase();
+                            item.style.display = text.includes(term) ? 'block' : 'none';
+                        });
+
+                        // Show/hide chapters based on whether they have visible sections
+                        document.querySelectorAll('.toc-chapter').forEach(chapter => {
+                            const visibleSections = chapter.querySelectorAll('.toc-section[style="display: block"]').length;
+                            chapter.style.display = (visibleSections > 0 || !term) ? 'block' : 'none';
+                            if (term && visibleSections > 0) chapter.classList.add('open');
+                        });
+
+                        // NEW: Filter main content sections based on search
+                        document.querySelectorAll('.section-item').forEach(section => {
+                            const title = section.querySelector('.section-title')?.textContent.toLowerCase() || '';
+                            const content = section.querySelector('.section-content')?.textContent.toLowerCase() || '';
+                            const meta = section.querySelector('.section-meta-tags')?.textContent.toLowerCase() || '';
+
+                            const isMatch = title.includes(term) || content.includes(term) || meta.includes(term);
+                            section.style.display = (isMatch || !term) ? 'block' : 'none';
+                        });
+                    });
+                }
+
+                // PDF button listener
+                const downloadBtn = document.getElementById('download-act-btn');
+                if (downloadBtn) { downloadBtn.onclick = () => handleDownloadPDF(); }
+
+                lucide.createIcons();
+
+            } catch (e) {
+                console.error('Failed to load act content:', e);
+                document.querySelector('.act-sections-content').innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <i data-lucide="alert-circle" style="width: 48px; height: 48px; color: var(--error); margin-bottom: 16px;"></i>
+                        <h3 style="color: white; margin-bottom: 8px;">Unable to load official data</h3>
+                        <p style="color: var(--gray-400);">${e.message || 'Connection issue with the central legislative servers.'}</p>
+                        <button class="btn btn-outline" onclick="loadBareAct('${actId}')" style="margin-top: 20px;">Retry Connection</button>
+                    </div>
+                `;
+                document.querySelector('.toc-list').innerHTML = '<div style="padding: 20px; color: var(--error); font-size: 0.8rem;">Indexing failed</div>';
+                lucide.createIcons();
+            }
+        }
+
+        /**
+         * PDF Export Logic for Bare Acts
+         */
+        async function handleDownloadPDF() {
+            if (!currentActData) {
+                alert('Act data is still loading. Please wait.');
+                return;
+            }
+
+            const downloadBtn = document.getElementById('download-act-btn');
+            const originalContent = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '<div class="loading-spinner-sm"></div> Crafting Official Record...';
+            downloadBtn.disabled = true;
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 100));
+
+                // Fetch Sambidhan AI logo
+                let logoBase64 = null;
+                try {
+                    const response = await fetch('assets/sambidhan-logo.png');
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        logoBase64 = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => resolve(reader.result);
+                            reader.readAsDataURL(blob);
+                        });
+                    }
+                } catch (e) {
+                    console.error('Logo load error:', e);
+                }
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const margin = 20;
+                let y = 30;
+
+                const NAVY = [15, 23, 42];
+                const GOLD = [184, 134, 11];
+
+                const drawLogo = (doc, x, y, size = 15) => {
+                    doc.setDrawColor(...GOLD);
+                    doc.setLineWidth(0.8);
+                    doc.line(x, y, x + size, y);
+                    doc.line(x - 2, y + size, x + size + 2, y + size);
+                    doc.line(x + 3, y, x + 3, y + size);
+                    doc.line(x + size - 3, y, x + size - 3, y + size);
+                    doc.setFont('times', 'bold');
+                    doc.setFontSize(size * 0.8);
+                    doc.setTextColor(...NAVY);
+                    doc.text('S', x + (size / 2) - 3, y + (size / 2) + 4);
+                };
+
+                const checkPage = (needed) => {
+                    if (y + needed > 275) {
+                        doc.addPage();
+                        y = 30;
+                        drawPageDecor(doc);
+                        return true;
+                    }
+                    return false;
+                };
+
+                const drawPageDecor = (doc) => {
+                    doc.setDrawColor(240);
+                    doc.setLineWidth(0.1);
+                    doc.line(margin, 15, pageWidth - margin, 15);
+                };
+
+                // ================= HEADER (Navy Bar with Scales Icon) =================
+                doc.setFillColor(...NAVY);
+                doc.rect(0, 0, pageWidth, 35, 'F');
+
+                // Add scales icon
+                if (typeof SAMBIDHAN_SCALES_ICON !== 'undefined') {
+                    try {
+                        doc.addImage(SAMBIDHAN_SCALES_ICON, 'PNG', margin, 5, 25, 25);
+                    } catch (e) {
+                        console.log('Could not add scales icon');
+                    }
+                }
+
+                // Brand text
+                doc.setFont("times", "bold");
+                doc.setFontSize(24);
+                doc.setTextColor(...GOLD);
+                doc.text("SAMBIDHAN AI", margin + 32, 17);
+
+                doc.setFont("times", "italic");
+                doc.setFontSize(10);
+                doc.setTextColor(...GOLD);
+                doc.text("Indian Legal Research Platform", margin + 32, 25);
+
+                // Date on right
+                const currentDateTime = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                doc.setTextColor(255, 255, 255);
+                doc.setFont("times", "italic");
+                doc.setFontSize(9);
+                doc.text(currentDateTime, pageWidth - margin, 20, { align: 'right' });
+
+                y = 45;
+
+                // Act Title
+                doc.setFont('times', 'bold');
+                doc.setFontSize(22);
+                doc.setTextColor(...NAVY);
+                const titleLines = doc.splitTextToSize(currentActData.title.toUpperCase(), pageWidth - 40);
+                doc.text(titleLines, pageWidth / 2, y, { align: 'center' });
+                y += (titleLines.length * 10) + 8;
+
+                doc.setFontSize(11);
+                doc.setFont('times', 'normal');
+                doc.setTextColor(80);
+                doc.text(`Official Legislative Record`, pageWidth / 2, y, { align: 'center' });
+
+                y += 12;
+                doc.setDrawColor(...GOLD);
+                doc.setLineWidth(1);
+                doc.line(pageWidth / 2 - 40, y, pageWidth / 2 + 40, y);
+
+                // Only show Preamble for Constitution of India
+                if (currentActData.title && currentActData.title.toLowerCase().includes('constitution')) {
+                    y += 25;
+                    doc.setFont('times', 'bold');
+                    doc.setFontSize(16);
+                    doc.setTextColor(...NAVY);
+                    doc.text('PREAMBLE', pageWidth / 2, y, { align: 'center' });
+
+                    y += 12;
+                    doc.setFont('times', 'italic');
+                    doc.setFontSize(12);
+                    doc.setTextColor(60);
+
+                    const pText = "WE, THE PEOPLE OF INDIA, having solemnly resolved to constitute India into a SOVEREIGN SOCIALIST SECULAR DEMOCRATIC REPUBLIC and to secure to all its citizens: JUSTICE, social, economic and political; LIBERTY of thought, expression, belief, faith and worship; EQUALITY of status and of opportunity; and to promote among them all FRATERNITY assuring the dignity of the individual and the unity and integrity of the Nation; IN OUR CONSTITUENT ASSEMBLY this twenty-sixth day of November, 1949, do HEREBY ADOPT, ENACT AND GIVE TO OURSELVES THIS CONSTITUTION.";
+                    const pLines = doc.splitTextToSize(pText, pageWidth - 3.5 * margin);
+                    doc.text(pLines, pageWidth / 2, y, { align: 'center', maxWidth: pageWidth - 3.5 * margin });
+                    y += (pLines.length * 7.5) + 30;
+                } else {
+                    y += 20;
+                }
+
+                currentActData.articles.forEach(art => {
+                    if (art.ArtNo === "0" || (art.Name && art.Name.toLowerCase().includes('preamble'))) return;
+
+                    const part = currentActData.parts.find(p => p.Articles && p.Articles[0] == art.ArtNo);
+                    if (part) {
+                        checkPage(50);
+                        y += 10;
+                        doc.setFillColor(248, 250, 252);
+                        doc.rect(margin, y - 5, pageWidth - 2 * margin, 20, 'F');
+                        doc.setFont('times', 'bold');
+                        doc.setFontSize(15);
+                        doc.setTextColor(...GOLD);
+                        doc.text(`PART ${part.PartNo} — ${part.Name.toUpperCase()}`, margin + 5, y + 8);
+                        y += 25;
+                    }
+
+                    checkPage(25);
+                    doc.setFont('times', 'bold');
+                    doc.setFontSize(13);
+                    doc.setTextColor(...NAVY);
+
+                    let aTitle = art.Name || 'Title Pending';
+                    if (aTitle.endsWith('.')) aTitle = aTitle.slice(0, -1);
+
+                    doc.text(`ARTICLE ${art.ArtNo}`, margin, y);
+                    y += 6;
+                    doc.setFontSize(11);
+                    doc.setTextColor(40);
+                    const headLines = doc.splitTextToSize(aTitle.toUpperCase(), pageWidth - 3 * margin);
+                    doc.text(headLines, margin, y);
+                    y += (headLines.length * 5) + 6;
+
+                    doc.setFont('times', 'normal');
+                    doc.setFontSize(11);
+                    if (art.ArtDesc) {
+                        const dLines = doc.splitTextToSize(art.ArtDesc, pageWidth - 2 * margin - 10);
+                        dLines.forEach(line => {
+                            checkPage(6);
+                            doc.text(line, margin + 5, y);
+                            y += 6;
+                        });
+                        y += 3;
+                    }
+
+                    if (art.Clauses) {
+                        art.Clauses.forEach(cl => {
+                            checkPage(12);
+                            doc.setFont('times', 'bold');
+                            doc.text(`(${cl.ClauseNo})`, margin + 10, y);
+                            doc.setFont('times', 'normal');
+                            const clText = doc.splitTextToSize(cl.ClauseDesc || '', pageWidth - 2 * margin - 25);
+                            doc.text(clText, margin + 20, y);
+                            y += (clText.length * 6) + 2;
+
+                            if (cl.SubClauses) {
+                                cl.SubClauses.forEach(sub => {
+                                    checkPage(8);
+                                    const sText = doc.splitTextToSize(`(${sub.SubClauseNo}) ${sub.SubClauseDesc}`, pageWidth - 2 * margin - 35);
+                                    doc.text(sText, margin + 30, y);
+                                    y += (sText.length * 6);
+                                });
+                                y += 2;
+                            }
+                        });
+                    }
+                    y += 12;
+                });
+
+                const totalPages = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= totalPages; i++) {
+                    doc.setPage(i);
+                    doc.setFont('times', 'italic');
+                    doc.setFontSize(9);
+                    doc.setTextColor(150);
+                    doc.setDrawColor(...GOLD);
+                    doc.setLineWidth(0.3);
+                    doc.line(margin, 282, pageWidth * 0.4, 282);
+                    doc.text(`Official Document — Sambidhan AI Research Record`, margin, 288);
+                    doc.setFont('times', 'bold');
+                    doc.setTextColor(...NAVY);
+                    doc.text(`PAGE ${i} OF ${totalPages}`, pageWidth - margin, 288, { align: 'right' });
+                }
+
+                doc.save(`Sambidhan_AI_Constitution_Official.pdf`);
+            } catch (err) {
+                console.error('PDF Build Error:', err);
+                alert('An error occurred while building the professional PDF.');
+            } finally {
+                downloadBtn.innerHTML = originalContent;
+                downloadBtn.disabled = false;
+                lucide.createIcons();
+            }
+        }
+
+        function initTOCListeners() {
+            document.querySelectorAll('.toc-chapter-title').forEach(title => {
+                title.addEventListener('click', () => {
+                    title.parentElement.classList.toggle('open');
+                });
+            });
+        }
+
+        window.scrollToArticle = (id) => {
+            const el = id === 'preamble' ? document.getElementById('preamble') : document.getElementById(`art-${id}`);
+            if (el) {
+                const offset = 100; // Account for fixed header
+                const bodyRect = document.body.getBoundingClientRect().top;
+                const elementRect = el.getBoundingClientRect().top;
+                const elementPosition = elementRect - bodyRect;
+                const offsetPosition = elementPosition - offset;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        };
+
+        function hideActDetail() {
+            document.getElementById('acts-list-view').style.display = 'block';
+            document.getElementById('act-detail-view').classList.remove('active');
+        }
+
+        // Bookmark logic
+        async function toggleBookmark(e, title, type = 'act') {
+            const btn = e.currentTarget;
+            if (btn.disabled) return;
+
+            btn.disabled = true;
+            try {
+                const bookmarks = await dbService.getBookmarks();
+                const existing = bookmarks.find(b => b.title === title);
+
+                if (existing) {
+                    await dbService.deleteBookmark(existing.id);
+                    btn.classList.remove('active');
+                    btn.style.color = '';
+                    if (btn.querySelector('span')) btn.querySelector('span').textContent = 'Bookmark';
+
+                    const icon = btn.querySelector('i');
+                    if (icon) {
+                        icon.setAttribute('data-lucide', 'bookmark');
+                    }
+                    showToast('Bookmark removed', 'notice');
+                } else {
+                    await dbService.saveBookmark({
+                        type: type,
+                        title: title,
+                        url: window.location.href
+                    });
+                    btn.classList.add('active');
+                    btn.style.color = 'var(--primary-400)';
+                    if (btn.querySelector('span')) btn.querySelector('span').textContent = 'Bookmarked';
+
+                    const icon = btn.querySelector('i');
+                    if (icon) {
+                        icon.setAttribute('data-lucide', 'bookmark-check');
+                    }
+                    showToast('Successfully bookmarked!', 'success');
+                }
+                lucide.createIcons();
+            } catch (err) {
+                console.error('Bookmark Error:', err);
+                showToast('Action failed', 'notice');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        /**
+         * Share Logic
+         */
+        async function handleShare(title, text) {
+            const shareData = {
+                title: title,
+                text: `${text}\n\nView on Sambidhan AI:`,
+                url: window.location.href
+            };
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                } catch (e) {
+                    if (e.name !== 'AbortError') console.error('Share failed:', e);
+                }
+            } else {
+                // Fallback: Copy to clipboard
+                const fullText = `${shareData.title}\n${shareData.text}\n${shareData.url}`;
+                navigator.clipboard.writeText(fullText).then(() => {
+                    showToast('Link copied to clipboard!', 'success');
+                }).catch(() => {
+                    showToast('Unable to copy share link', 'notice');
+                });
+            }
+        }
+
+        // Initialize bookmark buttons
+        async function initBookmarks() {
+            try {
+                const bookmarks = await dbService.getBookmarks();
+
+                // For detail view bookmark (top level act)
+                const detailBookmarkBtn = document.querySelector('.act-detail-title .btn-outline');
+                if (detailBookmarkBtn) {
+                    const title = document.querySelector('.act-detail-title h2').textContent;
+                    detailBookmarkBtn.onclick = (e) => toggleBookmark(e, title, 'act');
+
+                    if (bookmarks.some(b => b.title === title)) {
+                        detailBookmarkBtn.classList.add('active');
+                        detailBookmarkBtn.style.color = 'var(--primary-400)';
+                        detailBookmarkBtn.innerHTML = '<i data-lucide="bookmark-check"></i> <span>Bookmarked</span>';
+                    }
+                }
+
+                // For individual sections/articles
+                document.querySelectorAll('.section-action-btn').forEach(btn => {
+                    const icon = btn.querySelector('i');
+                    if (!icon) return;
+
+                    if (icon.getAttribute('data-lucide') === 'bookmark' || icon.getAttribute('data-lucide') === 'bookmark-check') {
+                        // Find title (either the article name or preamble)
+                        const sectionItem = btn.closest('.section-item');
+                        const titleEl = sectionItem.querySelector('.section-title');
+                        const sectionNumEl = sectionItem.querySelector('.section-number');
+
+                        let displayTitle = '';
+                        if (titleEl) {
+                            displayTitle = titleEl.textContent.trim();
+                        } else if (sectionNumEl) {
+                            displayTitle = sectionNumEl.textContent.trim();
+                        }
+
+                        if (displayTitle) {
+                            btn.onclick = (e) => toggleBookmark(e, displayTitle, 'section');
+
+                            if (bookmarks.some(b => b.title === displayTitle)) {
+                                btn.classList.add('active');
+                                btn.style.color = 'var(--primary-400)';
+                                btn.innerHTML = `<i data-lucide="bookmark-check"></i> <span>Bookmarked</span>`;
+                            }
+                        }
+                    }
+                });
+                lucide.createIcons();
+            } catch (err) {
+                console.warn('Bookmarks init failed:', err);
+            }
+        }
+
+        // Initialize with URL parameter support
+        (async () => {
+            renderActs(actsDatabase);
+            updateResultsInfo(actsDatabase.length, 'all', '');
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const actId = urlParams.get('act');
+            const query = urlParams.get('q');
+
+            if (actId) {
+                // If act ID provided, go straight to detail
+                showActDetail(actId);
+            } else if (query) {
+                // If search query provided, filter list
+                document.getElementById('acts-search-input').value = query;
+                searchActs(query);
+            }
+
+            initBookmarks();
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Legal Assistant - Sambidhan AI">
+    <title>AI Legal Assistant | Sambidhan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Document Parsing Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <script src="config.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .ai-page-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Left Sidebar Navigation */
+        .ai-sidebar {
+            width: 280px;
+            background: rgba(15, 15, 35, 0.95);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-logo .logo-icon-box {
+            width: 52px;
+            height: 52px;
+            background: #0a111a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .sidebar-logo .logo-icon-box img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 2px rgba(212, 165, 55, 0.3));
+        }
+
+        .sidebar-logo .logo-text-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            line-height: 1.1;
+        }
+
+        .sidebar-logo .logo-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #d4a537;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .sidebar-logo .logo-tagline {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 0.72rem;
+            font-style: italic;
+            color: #d4a537;
+            opacity: 0.85;
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-section-title {
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            padding-left: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+            color: white;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .sidebar-link svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .sidebar-link .badge {
+            margin-left: auto;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            font-size: 0.625rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* Main Content Area */
+        .ai-main-content {
+            flex: 1;
+            margin-left: 280px;
+            display: flex;
+            padding: 24px;
+            gap: 24px;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Chat Panel */
+        .chat-panel {
+            flex: 1;
+            background: rgba(20, 20, 40, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(15, 15, 35, 0.5);
+        }
+
+        .chat-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-avatar svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+
+        .chat-header-info h1 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 2px;
+        }
+
+        .chat-header-info p {
+            font-size: 0.875rem;
+            color: #6366f1;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* AI Welcome Message */
+        .ai-welcome-message {
+            display: flex;
+            gap: 12px;
+            max-width: 90%;
+        }
+
+        .ai-message-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ai-message-avatar svg {
+            width: 20px;
+            height: 20px;
+            color: white;
+        }
+
+        .ai-message-content {
+            background: rgba(30, 30, 60, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            padding: 20px;
+            max-width: 100%;
+        }
+
+        .ai-response-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+
+        .ai-response-badge svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .ai-message-content p {
+            color: #e2e8f0;
+            line-height: 1.7;
+            font-size: 0.9375rem;
+            margin-bottom: 12px;
+        }
+
+        .ai-message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .ai-message-content ul {
+            margin: 12px 0;
+            padding-left: 20px;
+        }
+
+        .ai-message-content li {
+            color: #94a3b8;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .ai-message-content li a {
+            color: #6366f1;
+            text-decoration: none;
+        }
+
+        .ai-message-content li a:hover {
+            text-decoration: underline;
+        }
+
+        /* User Message */
+        .user-message {
+            display: flex;
+            gap: 12px;
+            max-width: 80%;
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .user-message-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(100, 100, 150, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .user-message-avatar svg {
+            width: 20px;
+            height: 20px;
+            color: #94a3b8;
+        }
+
+        .user-message-content {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border-radius: 16px;
+            border-top-right-radius: 4px;
+            padding: 16px 20px;
+        }
+
+        .user-message-content p {
+            line-height: 1.6;
+            font-size: 0.9375rem;
+        }
+
+        /* Bot Response Message */
+        .bot-message {
+            display: flex;
+            gap: 12px;
+            max-width: 90%;
+        }
+
+        .bot-message-content {
+            background: rgba(30, 30, 60, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            padding: 20px;
+        }
+
+        .bot-message-content p {
+            color: #e2e8f0;
+            line-height: 1.7;
+            font-size: 0.9375rem;
+            margin-bottom: 10px;
+        }
+
+        .bot-message-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .bot-message-content h4 {
+            color: white;
+            font-size: 1rem;
+            margin: 16px 0 8px;
+        }
+
+        .bot-message-content ul,
+        .bot-message-content ol {
+            margin: 12px 0;
+            padding-left: 20px;
+        }
+
+        .bot-message-content li {
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+
+        .bot-message-content code {
+            background: rgba(99, 102, 241, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.875rem;
+            color: #a5b4fc;
+        }
+
+        .bot-message-content strong {
+            color: white;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .message-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .message-action-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.3);
+            color: white;
+        }
+
+        .message-action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Chat Input - At Bottom */
+        .chat-input-container {
+            padding: 24px 40px 32px;
+            background: rgba(15, 15, 35, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(30, 30, 60, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 28px;
+            padding: 14px 24px;
+            transition: all 0.3s;
+            max-width: 100%;
+            min-height: 70px;
+        }
+
+        .chat-input-wrapper:focus-within {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            background: rgba(30, 30, 60, 0.8);
+        }
+
+        .input-action-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .input-action-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+            color: #6366f1;
+        }
+
+        .input-action-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .input-action-btn.recording {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Attachment Preview */
+        .attachment-preview {
+            display: none;
+            padding: 12px 16px;
+            background: rgba(30, 30, 60, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .attachment-preview.show {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .attachment-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6366f1;
+        }
+
+        .attachment-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .attachment-info {
+            flex: 1;
+        }
+
+        .attachment-name {
+            color: white;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .attachment-size {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+
+        .attachment-remove {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ef4444;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .attachment-remove:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .attachment-remove svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Voice Recording Indicator */
+        .voice-indicator {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .voice-indicator.show {
+            display: flex;
+        }
+
+        .voice-wave {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .voice-wave span {
+            width: 4px;
+            height: 16px;
+            background: #ef4444;
+            border-radius: 2px;
+            animation: wave 0.5s infinite ease-in-out;
+        }
+
+        .voice-wave span:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .voice-wave span:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .voice-wave span:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .voice-wave span:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .voice-wave span:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes wave {
+
+            0%,
+            100% {
+                height: 8px;
+            }
+
+            50% {
+                height: 24px;
+            }
+        }
+
+        .voice-text {
+            color: #f87171;
+            font-size: 0.875rem;
+            flex: 1;
+        }
+
+        .voice-cancel {
+            padding: 6px 12px;
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            border-radius: 8px;
+            color: #f87171;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .voice-cancel:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 1.125rem;
+            color: white;
+            outline: none;
+            padding: 14px 8px;
+            min-width: 0;
+        }
+
+        .chat-input::placeholder {
+            color: #64748b;
+            font-size: 1.0625rem;
+        }
+
+        .send-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .send-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Right Sidebar */
+        .right-sidebar {
+            width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar-card {
+            background: rgba(20, 20, 40, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 16px;
+        }
+
+        /* Suggested Questions */
+        .suggested-question {
+            display: block;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: #cbd5e1;
+            font-size: 0.875rem;
+            text-decoration: none;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            width: 100%;
+            line-height: 1.5;
+        }
+
+        .suggested-question:last-child {
+            margin-bottom: 0;
+        }
+
+        .suggested-question:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.4);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        /* AI Capabilities */
+        .capability-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .capability-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .capability-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .capability-icon.research {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        .capability-icon.analysis {
+            background: rgba(234, 179, 8, 0.15);
+            color: #fbbf24;
+        }
+
+        .capability-icon.drafting {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+        }
+
+        .capability-icon.advice {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .capability-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .capability-info h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .capability-info p {
+            font-size: 0.8125rem;
+            color: #64748b;
+        }
+
+        /* Disclaimer */
+        .disclaimer-card {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.15) 0%, rgba(245, 158, 11, 0.1) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .disclaimer-card p {
+            color: #fcd34d;
+            font-size: 0.8125rem;
+            line-height: 1.7;
+        }
+
+        .disclaimer-card strong {
+            color: #fbbf24;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 12px;
+            max-width: 90%;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 6px;
+            padding: 20px;
+            background: rgba(30, 30, 60, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+        }
+
+        .typing-dots span {
+            width: 10px;
+            height: 10px;
+            background: #6366f1;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .chat-messages::-webkit-scrollbar,
+        .right-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track,
+        .right-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb,
+        .right-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover,
+        .right-sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .right-sidebar {
+                width: 300px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .ai-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .ai-main-content {
+                margin-left: 0;
+            }
+
+            .right-sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .ai-main-content {
+                padding: 16px;
+            }
+
+            .chat-panel {
+                border-radius: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ai-page-container">
+        <!-- Left Sidebar Navigation -->
+        <aside class="ai-sidebar">
+            <a href="index.html" class="sidebar-logo">
+                <div class="logo-icon-box">
+                    <img src="assets/scales-icon.png" alt="Sambidhan">
+                </div>
+                <div class="logo-text-group">
+                    <span class="logo-title">SAMBIDHAN</span>
+                    <span class="logo-tagline">Indian Legal Research<br>Platform</span>
+                </div>
+            </a>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section">
+                    <a href="dashboard.html" class="sidebar-link">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="search.html" class="sidebar-link">
+                        <i data-lucide="search"></i>
+                        <span>Search</span>
+                    </a>
+                    <a href="ai-assistant.html" class="sidebar-link active">
+                        <i data-lucide="bot"></i>
+                        <span>AI Assistant</span>
+                        <span class="badge">New</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Recent Chats</div>
+                    <a href="#" class="sidebar-link">
+                        <i data-lucide="message-circle"></i>
+                        <span>Motor Vehicles Act</span>
+                    </a>
+                    <a href="#" class="sidebar-link">
+                        <i data-lucide="message-circle"></i>
+                        <span>Article 21 Analysis</span>
+                    </a>
+                    <a href="#" class="sidebar-link">
+                        <i data-lucide="message-circle"></i>
+                        <span>IPC Section 420</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Tools</div>
+                    <a href="document-analyzer.html" class="sidebar-link">
+                        <i data-lucide="file-scan"></i>
+                        <span>Document Analyzer</span>
+                    </a>
+                    <a href="bare-acts.html" class="sidebar-link">
+                        <i data-lucide="book-open"></i>
+                        <span>Bare Acts</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="ai-main-content">
+            <!-- Chat Panel -->
+            <div class="chat-panel">
+                <div class="chat-header">
+                    <div class="chat-avatar">
+                        <i data-lucide="scale"></i>
+                    </div>
+                    <div class="chat-header-info">
+                        <h1>AI Legal Assistant</h1>
+                        <p>Powered by advanced legal AI</p>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <!-- AI Welcome Message -->
+                    <div class="ai-welcome-message" id="welcome-message">
+                        <div class="ai-message-avatar">
+                            <i data-lucide="sparkles"></i>
+                        </div>
+                        <div class="ai-message-content">
+                            <div class="ai-response-badge">
+                                <i data-lucide="sparkles"></i>
+                                AI Response
+                            </div>
+                            <p>Hello! I am Sambidhan Bot, your expert AI legal assistant specializing in Indian law.</p>
+                            <p>I have extensive knowledge across various domains of Indian law, including:</p>
+                            <ul>
+                                <li><a href="#">The Indian Constitution</a> and Constitutional Law</li>
+                                <li><a href="#">Indian Penal Code (IPC)</a> and criminal law</li>
+                                <li><a href="#">Civil Procedure Code (CPC)</a> and civil law</li>
+                                <li><a href="#">Motor Vehicles Act</a> and accident compensation</li>
+                                <li><a href="#">Contract Law</a> and commercial disputes</li>
+                                <li><a href="#">Family Law</a>, Property Law, and more.</li>
+                            </ul>
+                            <p>Please feel free to ask me any questions you have regarding Indian law. I can provide
+                                information, explain legal concepts, and cite relevant sections, articles, and <a
+                                    href="#">landmark cases</a>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input - At the Bottom -->
+                <div class="chat-input-container">
+                    <!-- Voice Recording Indicator -->
+                    <div class="voice-indicator" id="voice-indicator">
+                        <div class="voice-wave">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span class="voice-text">Listening... Speak now</span>
+                        <button class="voice-cancel" id="voice-cancel">Cancel</button>
+                    </div>
+
+                    <!-- Attachment Preview -->
+                    <div class="attachment-preview" id="attachment-preview">
+                        <div class="attachment-icon">
+                            <i data-lucide="file-text"></i>
+                        </div>
+                        <div class="attachment-info">
+                            <div class="attachment-name" id="attachment-name">document.pdf</div>
+                            <div class="attachment-size" id="attachment-size">2.4 MB</div>
+                        </div>
+                        <button class="attachment-remove" id="attachment-remove" title="Remove attachment">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+
+                    <!-- Hidden File Input -->
+                    <input type="file" id="file-input" hidden accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg">
+
+                    <div class="chat-input-wrapper">
+                        <button class="input-action-btn" id="voice-btn" title="Voice Input">
+                            <i data-lucide="mic"></i>
+                        </button>
+                        <button class="input-action-btn" id="attach-btn"
+                            title="Attach Legal Document (Only legal documents accepted)">
+                            <i data-lucide="paperclip"></i>
+                        </button>
+                        <input type="text" class="chat-input" id="chat-input"
+                            placeholder="Ask me anything about Indian law...">
+                        <button class="send-btn" id="send-btn" title="Send Message">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="right-sidebar">
+                <!-- Suggested Questions -->
+                <div class="sidebar-card">
+                    <h3>Suggested Questions</h3>
+                    <button class="suggested-question"
+                        onclick="askQuestion('Explain the concept of Basic Structure Doctrine')">
+                        Explain the concept of Basic Structure Doctrine
+                    </button>
+                    <button class="suggested-question"
+                        onclick="askQuestion('What are the requirements for a valid contract under Indian Contract Act?')">
+                        What are the requirements for a valid contract under Indian Contract Act?
+                    </button>
+                    <button class="suggested-question"
+                        onclick="askQuestion('Summarize landmark judgments on Article 21')">
+                        Summarize landmark judgments on Article 21
+                    </button>
+                    <button class="suggested-question"
+                        onclick="askQuestion('Draft a notice under Consumer Protection Act')">
+                        Draft a notice under Consumer Protection Act
+                    </button>
+                </div>
+
+                <!-- AI Capabilities -->
+                <div class="sidebar-card">
+                    <h3>AI Capabilities</h3>
+                    <div class="capability-item">
+                        <div class="capability-icon research">
+                            <i data-lucide="book-open"></i>
+                        </div>
+                        <div class="capability-info">
+                            <h4>Legal Research</h4>
+                            <p>Find relevant cases and statutes</p>
+                        </div>
+                    </div>
+                    <div class="capability-item">
+                        <div class="capability-icon analysis">
+                            <i data-lucide="scale"></i>
+                        </div>
+                        <div class="capability-info">
+                            <h4>Case Analysis</h4>
+                            <p>Understand complex judgments</p>
+                        </div>
+                    </div>
+                    <div class="capability-item">
+                        <div class="capability-icon drafting">
+                            <i data-lucide="file-text"></i>
+                        </div>
+                        <div class="capability-info">
+                            <h4>Document Drafting</h4>
+                            <p>Generate legal documents</p>
+                        </div>
+                    </div>
+                    <div class="capability-item">
+                        <div class="capability-icon advice">
+                            <i data-lucide="circle-help"></i>
+                        </div>
+                        <div class="capability-info">
+                            <h4>Legal Advice</h4>
+                            <p>Get instant legal guidance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="sidebar-card disclaimer-card">
+                    <p><strong>Disclaimer:</strong> This AI assistant provides general legal information and should not
+                        be considered as legal advice. Please consult a qualified lawyer for specific legal matters.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="services/ai-service.js"></script>
+    <script src="services/database-service.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // DOM Elements
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const voiceBtn = document.getElementById('voice-btn');
+        const attachBtn = document.getElementById('attach-btn');
+        const fileInput = document.getElementById('file-input');
+        const attachmentPreview = document.getElementById('attachment-preview');
+        const attachmentName = document.getElementById('attachment-name');
+        const attachmentSize = document.getElementById('attachment-size');
+        const attachmentRemove = document.getElementById('attachment-remove');
+        const voiceIndicator = document.getElementById('voice-indicator');
+        const voiceCancel = document.getElementById('voice-cancel');
+
+        let isWaitingForResponse = false;
+        let currentAttachment = null;
+        let recognition = null;
+
+        // Check for document context from Document Analyzer
+        function checkDocumentContext() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const docName = urlParams.get('doc');
+            const contextStr = sessionStorage.getItem('documentContext');
+
+            if (contextStr && docName) {
+                try {
+                    const context = JSON.parse(contextStr);
+
+                    // Show welcome message with document context
+                    const welcomeEl = document.querySelector('.welcome-screen');
+                    if (welcomeEl) {
+                        welcomeEl.style.display = 'none';
+                    }
+
+                    // Build a summary message about the analyzed document
+                    let contextMessage = `📄 **Document Analysis Context**\n\n`;
+                    contextMessage += `**File:** ${context.fileName || docName}\n\n`;
+
+                    if (context.summary) {
+                        contextMessage += `**Summary:** ${context.summary}\n\n`;
+                    }
+
+                    if (context.citations && context.citations.length > 0) {
+                        contextMessage += `**Citations Found:** ${context.citations.length}\n`;
+                        context.citations.slice(0, 3).forEach(cit => {
+                            contextMessage += `• ${cit.name} (${cit.ref || 'No ref'})\n`;
+                        });
+                        contextMessage += '\n';
+                    }
+
+                    if (context.statutes && context.statutes.length > 0) {
+                        contextMessage += `**Statutes Referenced:** ${context.statutes.length}\n`;
+                        context.statutes.slice(0, 3).forEach(stat => {
+                            contextMessage += `• ${stat.name}: ${stat.sections}\n`;
+                        });
+                        contextMessage += '\n';
+                    }
+
+                    if (context.key_terms && context.key_terms.length > 0) {
+                        contextMessage += `**Key Terms:** ${context.key_terms.slice(0, 5).join(', ')}\n\n`;
+                    }
+
+                    contextMessage += `*You can now ask me questions about this document!*`;
+
+                    // Add document context as an AI message
+                    addBotMessage(`<div style="background: rgba(99, 102, 241, 0.1); padding: 16px; border-radius: 12px; border-left: 4px solid #6366f1;">
+                        <p><strong>📄 Document Loaded from Analyzer</strong></p>
+                        <p><strong>File:</strong> ${context.fileName || docName}</p>
+                        ${context.summary ? `<p><strong>Summary:</strong> ${context.summary.substring(0, 200)}${context.summary.length > 200 ? '...' : ''}</p>` : ''}
+                        <p style="margin-top: 12px; color: #a5b4fc;"><em>Ask me any questions about this document!</em></p>
+                    </div>`);
+
+                    // Store context for follow-up questions
+                    window.documentContext = context;
+
+                    // Update input placeholder
+                    chatInput.placeholder = `Ask about "${context.fileName || docName}"...`;
+
+                    // Clear sessionStorage after use
+                    sessionStorage.removeItem('documentContext');
+
+                    showToast('Document context loaded! Ask your questions.', 'success');
+
+                } catch (e) {
+                    console.error('Error parsing document context:', e);
+                }
+            }
+        }
+
+        // Run on page load
+        checkDocumentContext();
+
+        // ==========================================
+        // VOICE INPUT FUNCTIONALITY
+        // ==========================================
+
+        function startVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showToast('Voice input is not supported in your browser. Please use Chrome or Edge.', 'error');
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+
+            recognition.lang = 'en-IN';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+
+            // Show voice indicator
+            voiceIndicator.classList.add('show');
+            voiceBtn.classList.add('recording');
+
+            recognition.start();
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                chatInput.value = transcript;
+
+                // If final result, hide indicator
+                if (event.results[0].isFinal) {
+                    stopVoiceRecognition();
+                    showToast('Voice input captured!', 'success');
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Voice recognition error:', event.error);
+                stopVoiceRecognition();
+                if (event.error === 'no-speech') {
+                    showToast('No speech detected. Please try again.', 'info');
+                } else if (event.error === 'not-allowed') {
+                    showToast('Microphone access denied. Please allow microphone access.', 'error');
+                } else {
+                    showToast('Voice input error. Please try again.', 'error');
+                }
+            };
+
+            recognition.onend = () => {
+                stopVoiceRecognition();
+            };
+        }
+
+        function stopVoiceRecognition() {
+            if (recognition) {
+                recognition.stop();
+                recognition = null;
+            }
+            voiceIndicator.classList.remove('show');
+            voiceBtn.classList.remove('recording');
+        }
+
+        // Voice button click
+        voiceBtn.addEventListener('click', () => {
+            if (recognition) {
+                stopVoiceRecognition();
+            } else {
+                startVoiceRecognition();
+            }
+        });
+
+        // Voice cancel button
+        voiceCancel.addEventListener('click', () => {
+            stopVoiceRecognition();
+            chatInput.value = '';
+            showToast('Voice input cancelled', 'info');
+        });
+
+        // ==========================================
+        // DOCUMENT ATTACHMENT FUNCTIONALITY
+        // ==========================================
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getFileIcon(fileType) {
+            if (fileType.includes('pdf')) return 'file-text';
+            if (fileType.includes('image')) return 'image';
+            if (fileType.includes('word') || fileType.includes('document')) return 'file-text';
+            return 'file';
+        }
+
+        // Legal document keywords for validation
+        const LEGAL_KEYWORDS = [
+            // Document types
+            'agreement', 'contract', 'deed', 'affidavit', 'petition', 'complaint', 'summons',
+            'subpoena', 'warrant', 'judgment', 'order', 'decree', 'notice', 'memorandum',
+            'motion', 'brief', 'pleading', 'writ', 'appeal', 'bail', 'fir', 'chargesheet',
+            'vakalatnama', 'power of attorney', 'will', 'testament', 'trust', 'lease',
+            'tenancy', 'license', 'mortgage', 'hypothecation', 'pledge', 'guarantee',
+            'indemnity', 'arbitration', 'mediation', 'settlement', 'compromise',
+
+            // Legal terms
+            'plaintiff', 'defendant', 'petitioner', 'respondent', 'appellant', 'accused',
+            'complainant', 'witness', 'advocate', 'counsel', 'attorney', 'solicitor',
+            'jurisdiction', 'court', 'tribunal', 'bench', 'judge', 'magistrate',
+            'prosecution', 'defense', 'evidence', 'testimony', 'deposition', 'affirmation',
+            'oath', 'verification', 'notarized', 'attested', 'executed', 'signed',
+            'sealed', 'delivered', 'consideration', 'covenant', 'clause', 'provision',
+            'terms and conditions', 'whereas', 'hereinafter', 'herein', 'thereof',
+            'hereto', 'whereof', 'notwithstanding', 'pursuant', 'aforesaid',
+
+            // Indian Legal References
+            'indian penal code', 'ipc', 'crpc', 'cpc', 'indian contract act',
+            'constitution of india', 'article', 'section', 'sub-section', 'schedule',
+            'amendment', 'act of', 'ordinance', 'regulation', 'notification',
+            'supreme court', 'high court', 'district court', 'sessions court',
+            'civil court', 'criminal court', 'consumer court', 'labour court',
+            'family court', 'lok adalat', 'nclt', 'nclat', 'itat', 'cestat',
+            'arbitral tribunal', 'police station', 'p.s.', 'cognizable', 'non-cognizable',
+            'bailable', 'non-bailable', 'compoundable', 'suo motu', 'ex parte',
+            'interim', 'injunction', 'stay', 'caveat', 'locus standi',
+
+            // Property & Business Legal
+            'sale deed', 'gift deed', 'partition deed', 'release deed', 'relinquishment',
+            'conveyance', 'mutation', 'registration', 'stamp duty', 'encumbrance',
+            'title', 'possession', 'easement', 'servitude', 'right of way',
+            'mou', 'memorandum of understanding', 'letter of intent', 'loi',
+            'non-disclosure', 'nda', 'confidentiality', 'employment agreement',
+            'service agreement', 'vendor agreement', 'franchise', 'joint venture',
+            'partnership', 'llp', 'company law', 'director', 'shareholder',
+
+            // Family & Personal Legal
+            'divorce', 'custody', 'maintenance', 'alimony', 'succession', 'inheritance',
+            'hindu marriage act', 'special marriage act', 'muslim personal law',
+            'christian marriage act', 'adoption', 'guardianship', 'domestic violence',
+
+            // Common legal phrases
+            'in the matter of', 'before the', 'in the court of', 'case no',
+            'suit no', 'writ petition', 'civil appeal', 'criminal appeal',
+            'special leave petition', 'slp', 'first information report',
+            'under section', 'punishable under', 'liable', 'damages', 'compensation',
+            'specific performance', 'declaratory', 'mandatory', 'prohibitory'
+        ];
+
+        // Function to check if document is legal
+        function isLegalDocument(content) {
+            if (!content || content.length < 50) {
+                return { isLegal: false, reason: 'Document content is too short or empty.' };
+            }
+
+            const lowerContent = content.toLowerCase();
+            let matchCount = 0;
+            const matchedKeywords = [];
+
+            for (const keyword of LEGAL_KEYWORDS) {
+                if (lowerContent.includes(keyword.toLowerCase())) {
+                    matchCount++;
+                    matchedKeywords.push(keyword);
+                    if (matchCount >= 3) break; // Early exit if we found enough
+                }
+            }
+
+            // Require at least 2 legal keywords for short docs, 3 for longer docs
+            const threshold = content.length > 1000 ? 3 : 2;
+
+            if (matchCount >= threshold) {
+                return {
+                    isLegal: true,
+                    matchedKeywords: matchedKeywords,
+                    confidence: matchCount >= 5 ? 'high' : 'medium'
+                };
+            } else {
+                return {
+                    isLegal: false,
+                    reason: 'This does not appear to be a legal document. Legal documents typically contain terms like contracts, agreements, court orders, petitions, or references to laws and sections.',
+                    matchedKeywords: matchedKeywords
+                };
+            }
+        }
+
+        // Variable to store extracted content for validation
+        let extractedDocumentContent = null;
+        let isImageAttachment = false;
+        let imageBase64Data = null;
+        let imageMimeType = null;
+
+        // Attach button click
+        attachBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File input change - with legal document validation
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Validate file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('File size must be less than 10MB', 'error');
+                fileInput.value = '';
+                return;
+            }
+
+            // Reset image tracking
+            isImageAttachment = false;
+            imageBase64Data = null;
+            imageMimeType = null;
+
+            // Check if it's an image file
+            if (file.type.startsWith('image/')) {
+                // Handle image files - use Gemini Vision API directly
+                showToast('Processing legal document image...', 'info');
+                attachmentName.textContent = 'Preparing image for AI analysis...';
+                attachmentSize.textContent = 'Using Gemini Vision AI';
+                attachmentPreview.classList.add('show');
+
+                try {
+                    // Convert image to base64
+                    const base64 = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            // Extract base64 data (remove data:image/xxx;base64, prefix)
+                            const base64String = reader.result.split(',')[1];
+                            resolve(base64String);
+                        };
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+
+                    isImageAttachment = true;
+                    imageBase64Data = base64;
+                    imageMimeType = file.type;
+                    currentAttachment = file;
+
+                    // Update attachment preview for image
+                    attachmentName.textContent = file.name;
+                    attachmentSize.textContent = `${formatFileSize(file.size)} • 📷 Image (AI Vision)`;
+
+                    const iconEl = attachmentPreview.querySelector('.attachment-icon');
+                    iconEl.innerHTML = `<i data-lucide="image"></i>`;
+                    iconEl.style.background = 'rgba(99, 102, 241, 0.2)';
+                    iconEl.style.color = '#a5b4fc';
+                    lucide.createIcons();
+
+                    chatInput.placeholder = 'Ask a question about the legal document image...';
+                    showToast('✓ Image ready for AI Vision analysis!', 'success');
+
+                    return;
+                } catch (error) {
+                    console.error('Error processing image:', error);
+                    showToast('Error processing image: ' + error.message, 'error');
+                    currentAttachment = null;
+                    fileInput.value = '';
+                    attachmentPreview.classList.remove('show');
+                    return;
+                }
+            }
+
+            // For non-image files, validate as legal document
+            showToast('Processing document... Please wait.', 'info');
+            attachmentName.textContent = 'Validating document...';
+            attachmentSize.textContent = 'Checking if legal document';
+            attachmentPreview.classList.add('show');
+
+            try {
+                // Extract content first to validate
+                extractedDocumentContent = await readFileContent(file);
+
+                // Check if it's a legal document
+                const validation = isLegalDocument(extractedDocumentContent);
+
+                if (!validation.isLegal) {
+                    // Not a legal document - reject it
+                    showToast('⚠️ Only legal documents are accepted!', 'error');
+
+                    // Show rejection message in chat
+                    addBotMessage(`
+                        <p style="color: #f87171;"><strong>⚠️ Document Rejected</strong></p>
+                        <p>The uploaded document <strong>"${file.name}"</strong> does not appear to be a legal document.</p>
+                        <p>${validation.reason}</p>
+                        <p style="margin-top: 12px;"><strong>Accepted document types include:</strong></p>
+                        <ul>
+                            <li>Contracts & Agreements</li>
+                            <li>Court Orders & Judgments</li>
+                            <li>Petitions & Complaints</li>
+                            <li>Affidavits & Declarations</li>
+                            <li>Deeds & Legal Notices</li>
+                            <li>FIRs & Chargesheets</li>
+                            <li>Wills & Power of Attorney</li>
+                            <li>Any document with legal content</li>
+                        </ul>
+                        <p style="margin-top: 12px;">Please upload a valid legal document for analysis.</p>
+                    `);
+
+                    // Reset
+                    currentAttachment = null;
+                    extractedDocumentContent = null;
+                    fileInput.value = '';
+                    attachmentPreview.classList.remove('show');
+                    return;
+                }
+
+                // Document is legal - accept it
+                currentAttachment = file;
+
+                // Update attachment preview
+                attachmentName.textContent = file.name;
+                attachmentSize.textContent = `${formatFileSize(file.size)} • ✓ Legal Document`;
+
+                // Update icon based on file type
+                const iconEl = attachmentPreview.querySelector('.attachment-icon');
+                iconEl.innerHTML = `<i data-lucide="${getFileIcon(file.type)}"></i>`;
+                iconEl.style.background = 'rgba(34, 197, 94, 0.2)';
+                iconEl.style.color = '#4ade80';
+                lucide.createIcons();
+
+                // Update placeholder
+                chatInput.placeholder = 'Ask a question about the legal document...';
+
+                const confidenceMsg = validation.confidence === 'high'
+                    ? 'High confidence legal document detected!'
+                    : 'Legal document detected!';
+                showToast(`✓ ${confidenceMsg}`, 'success');
+
+                console.log('Legal keywords found:', validation.matchedKeywords);
+
+            } catch (error) {
+                console.error('Error processing document:', error);
+                showToast('Error processing document: ' + error.message, 'error');
+                currentAttachment = null;
+                extractedDocumentContent = null;
+                fileInput.value = '';
+                attachmentPreview.classList.remove('show');
+            }
+        });
+
+        // Remove attachment
+        attachmentRemove.addEventListener('click', () => {
+            currentAttachment = null;
+            extractedDocumentContent = null;
+            isImageAttachment = false;
+            imageBase64Data = null;
+            imageMimeType = null;
+            fileInput.value = '';
+            attachmentPreview.classList.remove('show');
+            chatInput.placeholder = 'Ask me anything about Indian law...';
+
+            // Reset icon styles
+            const iconEl = attachmentPreview.querySelector('.attachment-icon');
+            if (iconEl) {
+                iconEl.style.background = '';
+                iconEl.style.color = '';
+            }
+
+            showToast('Attachment removed', 'info');
+        });
+
+        // Read file content
+        async function readFileContent(file) {
+            const fileName = file.name.toLowerCase();
+
+            try {
+                // DOCX files - Use mammoth.js
+                if (fileName.endsWith('.docx') || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+                    showToast('Extracting text from DOCX...', 'info');
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+                    const text = result.value;
+                    if (text && text.trim().length > 0) {
+                        console.log('DOCX extracted:', text.substring(0, 200) + '...');
+                        return text;
+                    } else {
+                        return `[DOCX file "${file.name}" appears to be empty or could not be read]`;
+                    }
+                }
+
+                // DOC files (older format) - Try to read as text
+                if (fileName.endsWith('.doc')) {
+                    showToast('Extracting text from DOC...', 'info');
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            // Try to extract readable text from binary
+                            const text = reader.result;
+                            // Filter out non-printable characters but keep text
+                            const cleanText = text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, ' ')
+                                .replace(/\s+/g, ' ')
+                                .trim();
+                            if (cleanText.length > 50) {
+                                resolve(cleanText);
+                            } else {
+                                resolve(`[DOC file "${file.name}" - Please save as DOCX for better text extraction]`);
+                            }
+                        };
+                        reader.onerror = reject;
+                        reader.readAsText(file);
+                    });
+                }
+
+                // PDF files - Use PDF.js
+                if (fileName.endsWith('.pdf') || file.type === 'application/pdf') {
+                    showToast('Extracting text from PDF...', 'info');
+                    const arrayBuffer = await file.arrayBuffer();
+
+                    // Set worker source
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    let fullText = '';
+
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join(' ');
+                        fullText += `\n--- Page ${i} ---\n${pageText}`;
+                    }
+
+                    if (fullText.trim().length > 0) {
+                        console.log('PDF extracted:', fullText.substring(0, 200) + '...');
+                        return fullText.trim();
+                    } else {
+                        // PDF might be scanned, try OCR
+                        showToast('PDF appears to be scanned. Running OCR...', 'info');
+                        return await extractTextWithOCR(file);
+                    }
+                }
+
+                // Image files - Use Tesseract.js OCR
+                if (file.type.startsWith('image/')) {
+                    showToast('Running OCR on image...', 'info');
+                    return await extractTextWithOCR(file);
+                }
+
+                // Plain text files
+                if (fileName.endsWith('.txt') || file.type.startsWith('text/')) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsText(file);
+                    });
+                }
+
+                // RTF files
+                if (fileName.endsWith('.rtf')) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            // Basic RTF to text conversion
+                            let text = reader.result;
+                            text = text.replace(/\\par[d]?/g, '\n');
+                            text = text.replace(/\{\*?\\[^{}]+}|[{}]|\\[A-Za-z]+\n?(?:-?\d+)?[ ]?/g, '');
+                            text = text.replace(/\\'[0-9a-fA-F]{2}/g, '');
+                            resolve(text.trim() || `[RTF file "${file.name}" could not be fully parsed]`);
+                        };
+                        reader.onerror = reject;
+                        reader.readAsText(file);
+                    });
+                }
+
+                // Default - try to read as text
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => resolve(`[File "${file.name}" could not be read as text]`);
+                    reader.readAsText(file);
+                });
+
+            } catch (error) {
+                console.error('Error reading file:', error);
+                return `[Error extracting text from "${file.name}": ${error.message}]`;
+            }
+        }
+
+        // OCR function using Tesseract.js
+        async function extractTextWithOCR(file) {
+            try {
+                // Create image URL
+                const imageUrl = URL.createObjectURL(file);
+
+                // Update toast
+                showToast('OCR in progress... This may take a moment.', 'info');
+
+                // Run Tesseract OCR
+                const result = await Tesseract.recognize(
+                    imageUrl,
+                    'eng', // English language
+                    {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                const progress = Math.round(m.progress * 100);
+                                if (progress % 20 === 0) {
+                                    console.log(`OCR Progress: ${progress}%`);
+                                }
+                            }
+                        }
+                    }
+                );
+
+                // Clean up
+                URL.revokeObjectURL(imageUrl);
+
+                const extractedText = result.data.text.trim();
+
+                if (extractedText && extractedText.length > 10) {
+                    showToast('OCR completed successfully!', 'success');
+                    console.log('OCR extracted:', extractedText.substring(0, 200) + '...');
+                    return extractedText;
+                } else {
+                    return `[Could not extract text from image "${file.name}". The image may not contain readable text.]`;
+                }
+
+            } catch (error) {
+                console.error('OCR Error:', error);
+                return `[OCR failed for "${file.name}": ${error.message}]`;
+            }
+        }
+
+        // ==========================================
+        // MAIN CHAT FUNCTIONALITY
+        // ==========================================
+
+        async function askQuestion(question) {
+            if (isWaitingForResponse) return;
+            if (!question.trim() && !currentAttachment) return;
+
+            let fullQuestion = question;
+            let documentContent = '';
+            let useVisionAPI = false;
+            let savedImageBase64 = imageBase64Data;
+            let savedImageMimeType = imageMimeType;
+            let savedFileName = currentAttachment?.name;
+
+            // Check if we're dealing with an image attachment
+            if (currentAttachment && isImageAttachment && imageBase64Data) {
+                useVisionAPI = true;
+                showToast('Preparing image for AI Vision analysis...', 'info');
+            }
+            // If there's a non-image attachment, use the pre-extracted content
+            else if (currentAttachment && extractedDocumentContent) {
+                try {
+                    showToast('Preparing legal document for AI analysis...', 'info');
+                    documentContent = extractedDocumentContent;
+
+                    // Build a comprehensive prompt with document content
+                    const docInfo = `\n\n=== ATTACHED LEGAL DOCUMENT ===\nFile Name: ${currentAttachment.name}\nFile Size: ${formatFileSize(currentAttachment.size)}\nFile Type: ${currentAttachment.type || 'Unknown'}\nDocument Status: ✓ Verified as Legal Document\n\n=== DOCUMENT CONTENT ===\n${documentContent}\n\n=== END OF DOCUMENT ===\n\n`;
+
+                    if (question.trim()) {
+                        fullQuestion = `The user has attached a LEGAL DOCUMENT and asks the following question about it:\n\nUser's Question: "${question}"\n${docInfo}\nPlease analyze this legal document and answer the user's question. Provide detailed legal analysis including:\n- Relevant legal provisions\n- Applicable sections/articles of law\n- Legal interpretation\n- Any recommendations or concerns`;
+                    } else {
+                        fullQuestion = `The user has attached a LEGAL DOCUMENT and wants you to analyze it:\n${docInfo}\nPlease provide a comprehensive legal analysis of this document:\n1. Document type and legal nature\n2. Key parties and their roles\n3. Important clauses, terms, and conditions\n4. Legal validity and enforceability\n5. Potential legal issues or concerns\n6. Relevant laws, acts, and sections that apply\n7. Rights and obligations of parties\n8. Recommendations and action items`;
+                    }
+
+                    console.log('Legal document content length:', documentContent.length);
+                    showToast('Legal document ready! Sending to AI...', 'success');
+
+
+                } catch (error) {
+                    console.error('Error reading file:', error);
+                    showToast('Error reading attachment: ' + error.message, 'error');
+                }
+            }
+
+            // Add user message (show only the user's question, not the attachment context)
+            const displayMessage = question || `Analyze the attached ${useVisionAPI ? 'image' : 'document'}: ${currentAttachment?.name}`;
+            addUserMessage(displayMessage);
+
+            // Clear input and attachment
+            chatInput.value = '';
+            if (currentAttachment) {
+                currentAttachment = null;
+                extractedDocumentContent = null;
+                isImageAttachment = false;
+                imageBase64Data = null;
+                imageMimeType = null;
+                fileInput.value = '';
+                attachmentPreview.classList.remove('show');
+                chatInput.placeholder = 'Ask me anything about Indian law...';
+
+                // Reset icon styles
+                const iconEl = attachmentPreview.querySelector('.attachment-icon');
+                if (iconEl) {
+                    iconEl.style.background = '';
+                    iconEl.style.color = '';
+                }
+            }
+
+            // Show typing indicator
+            const typingId = showTypingIndicator();
+            isWaitingForResponse = true;
+            sendBtn.disabled = true;
+
+            try {
+                let response;
+
+                if (useVisionAPI && savedImageBase64) {
+                    // Use Gemini Vision API for image analysis
+                    console.log('Using Gemini Vision API for image:', savedFileName);
+                    showToast('🔍 Analyzing image with AI Vision...', 'info');
+                    response = await window.aiService.chatWithImage(
+                        question || 'Please analyze this legal document image and provide a comprehensive legal analysis.',
+                        savedImageBase64,
+                        savedImageMimeType
+                    );
+                } else {
+                    // Use regular text chat for documents
+                    response = await window.aiService.chat(fullQuestion);
+                }
+
+                // Remove typing indicator
+                removeTypingIndicator(typingId);
+
+                // Add bot response
+                addBotMessage(response);
+
+            } catch (error) {
+                console.error('AI Error:', error);
+                removeTypingIndicator(typingId);
+                addBotMessage(`<p style="color: #f87171;">Sorry, I encountered an error: ${error.message}</p>
+                    <p>Please try again or check if your API key is configured correctly in config.js</p>`);
+            } finally {
+                isWaitingForResponse = false;
+                sendBtn.disabled = false;
+            }
+        }
+
+        // Add user message to chat
+        function addUserMessage(content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'user-message';
+            messageDiv.innerHTML = `
+                <div class="user-message-avatar">
+                    <i data-lucide="user"></i>
+                </div>
+                <div class="user-message-content">
+                    <p>${escapeHtml(content)}</p>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            lucide.createIcons();
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Add bot message to chat
+        function addBotMessage(content) {
+            const messageId = 'msg-' + Date.now();
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'bot-message';
+            messageDiv.innerHTML = `
+                <div class="ai-message-avatar">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <div class="bot-message-content" id="${messageId}">
+                    <div class="ai-response-badge">
+                        <i data-lucide="sparkles"></i>
+                        AI Response
+                    </div>
+                    ${content}
+                    <div class="message-actions">
+                        <button class="message-action-btn" onclick="copyMessage('${messageId}')">
+                            <i data-lucide="copy"></i> Copy
+                        </button>
+                        <button class="message-action-btn" onclick="speakMessage('${messageId}', this)">
+                            <i data-lucide="volume-2"></i> Listen
+                        </button>
+                        <button class="message-action-btn" onclick="rateMessage('${messageId}', 'up')">
+                            <i data-lucide="thumbs-up"></i>
+                        </button>
+                        <button class="message-action-btn" onclick="rateMessage('${messageId}', 'down')">
+                            <i data-lucide="thumbs-down"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            lucide.createIcons();
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typing-' + Date.now();
+            typingDiv.innerHTML = `
+                <div class="ai-message-avatar">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            lucide.createIcons();
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return typingDiv.id;
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ==========================================
+        // HELPER FUNCTIONS
+        // ==========================================
+
+        function copyMessage(messageId) {
+            const el = document.getElementById(messageId);
+            if (el) {
+                const text = el.innerText;
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Copied to clipboard!', 'success');
+                });
+            }
+        }
+
+        let currentSpeakingId = null;
+        let currentSpeakingBtn = null;
+
+        function speakMessage(messageId, btn) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Text-to-speech not supported', 'error');
+                return;
+            }
+
+            // If already speaking THIS message, stop it
+            if (speechSynthesis.speaking && currentSpeakingId === messageId) {
+                speechSynthesis.cancel();
+                resetAudioButton();
+                showToast('Audio stopped', 'info');
+                return;
+            }
+
+            // Stop any ongoing speech
+            speechSynthesis.cancel();
+            resetAudioButton();
+
+            const el = document.getElementById(messageId);
+            if (el) {
+                const text = el.innerText;
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-IN';
+                utterance.rate = 0.9;
+
+                utterance.onstart = () => {
+                    currentSpeakingId = messageId;
+                    currentSpeakingBtn = btn;
+                    if (btn) {
+                        btn.innerHTML = '<i data-lucide="volume-x"></i> Stop';
+                        lucide.createIcons();
+                    }
+                };
+
+                utterance.onend = () => {
+                    resetAudioButton();
+                };
+
+                utterance.onerror = () => {
+                    resetAudioButton();
+                };
+
+                speechSynthesis.speak(utterance);
+                showToast('Playing audio...', 'info');
+            }
+        }
+
+        function resetAudioButton() {
+            if (currentSpeakingBtn) {
+                currentSpeakingBtn.innerHTML = '<i data-lucide="volume-2"></i> Listen';
+                lucide.createIcons();
+            }
+            currentSpeakingId = null;
+            currentSpeakingBtn = null;
+        }
+
+        function rateMessage(messageId, rating) {
+            showToast(rating === 'up' ? 'Thanks for the feedback!' : 'We\'ll improve!', 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                error: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+                info: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'
+            };
+
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                padding: 14px 24px;
+                background: ${colors[type] || colors.info};
+                color: white;
+                border-radius: 12px;
+                font-size: 0.875rem;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+
+        // Send button click
+        sendBtn.addEventListener('click', () => {
+            const question = chatInput.value.trim();
+            if (question || currentAttachment) {
+                askQuestion(question);
+            }
+        });
+
+        // Enter key to send
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendBtn.click();
+            }
+        });
+
+        // Add animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateY(20px); opacity: 0; }
+                to { transform: translateY(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>
